@@ -79,7 +79,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: 5,
       currency: "USDG",
       timing: "Aproximadamente 1 día después del pago",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "okx:pay", asset: "USDG" },
     requirements: [
@@ -93,6 +93,7 @@ const paymentMethods: PaymentMethod[] = [
       "La comisión de conversión de 0.1% corresponde al spread de conversión a tasa de mercado.",
       "Cashback del nivel no VIP: 2% con límite mensual de 5 USDG.",
       "Gasto mensual necesario para aprovechar todo el cashback: 250 USD.",
+      "El cashback se calcula sobre el monto de la compra en moneda local; el spread de conversión no forma parte de la base (OKX Card Cashback Program FAQ).",
     ],
     sources: [
       {
@@ -133,7 +134,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "USDC" },
     requirements: [
@@ -145,6 +146,7 @@ const paymentMethods: PaymentMethod[] = [
       "La conversión general de criptomonedas es de 0.9%; el 0.1% del escenario aplica al pagar con USDC en los países disponibles y Nueva Zelanda.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -177,7 +179,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "USDT" },
     requirements: [
@@ -189,6 +191,7 @@ const paymentMethods: PaymentMethod[] = [
       "La conversión con USDC cuesta 0.1%; con USDT se aplica la comisión general de 0.9%.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -220,7 +223,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "U" },
     requirements: [
@@ -235,6 +238,7 @@ const paymentMethods: PaymentMethod[] = [
       "El escenario asume un pago 100% con U, por lo que las comisiones de la tarjeta quedan en 0%.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -311,7 +315,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: null,
       currency: "USD",
       timing: "Se abona al saldo de la tarjeta al comprar",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "io:card", asset: "USD" },
     requirements: [],
@@ -319,6 +323,7 @@ const paymentMethods: PaymentMethod[] = [
       "La comisión por conversión de moneda (3%) aplica cuando la transacción se realiza en una moneda distinta del sol peruano o del dólar americano.",
       "Cashback de 1% con límite ilimitado, disponible para nuestro perfil.",
       "El cashback se abona a la deuda de la tarjeta; el costo neto de la tabla de rutas lo descuenta.",
+      "El cashback se calcula sobre el monto de la compra; la comisión por cambio de moneda del tarifario no forma parte de la base.",
       "El seguro de desgravamen (0.3% sobre el saldo deudor promedio, máximo S/ 20 mensuales) aplica al saldo de la tarjeta y no forma parte del cálculo de la compra.",
       "Única tarjeta tradicional del comparador: no requiere convertir criptomonedas.",
     ],
@@ -406,7 +411,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: 100,
       currency: "USDT",
       timing: "Durante el mes siguiente",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "mexc:wallet", asset: "USDT" },
     requirements: [
@@ -416,6 +421,7 @@ const paymentMethods: PaymentMethod[] = [
       "FX Fee 0% y conversión de criptomonedas 0% en el escenario del Excel.",
       "Niveles de cashback: Standard (M-Score 350 a 599): 4% con límite de 100 USDT; Premier (600 a 799): 6% con límite de 300 USDT; Elite (800 o más): 10% con límite de 800 USDT.",
       "Las transacciones menores a 1 USD tienen una comisión de 0.10 USD; no aplica en el escenario del Excel y no se incluye en el cálculo.",
+      "El cashback se calcula sobre el gasto del mes; el Transaction Fee del 1% no forma parte de la base (documentación de MEXC Card).",
       "La reputación de esta plataforma es mala. Se recomienda investigar más antes de utilizarla.",
     ],
     sources: [

@@ -64,7 +64,7 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("menor desembolso");
     expect(html).toContain("Binance PayPay");
     expect(html).toContain("S/ 1,198.63");
-    expect(html).toContain("$307.3994");
+    expect(html).toContain("$307.5262");
 
     expect(html).toContain("Más barato");
     expect(html).toContain("row-cheapest");
@@ -290,6 +290,7 @@ describe("BreakdownModal (render SSR)", () => {
     expect(modalHtml).toContain("breakdown-row--cashback");
     expect(modalHtml).toContain("breakdown-row--result");
     expect(modalHtml).toContain("Costo antes de cashback");
+    expect(modalHtml).toContain("Base del cashback");
   });
 
   it("renderiza el estado de error del método en el modal", () => {

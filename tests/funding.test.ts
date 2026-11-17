@@ -391,7 +391,7 @@ describe("Cashback", () => {
     const calculation = calculateFunding({
       route: routeById("binance-p2p-mexc"),
       source: sourceById("binance-p2p"),
-      targetAmount: 307.3994,
+      targetAmount: 307.5262,
       targetAsset: "USDT",
       penPerUsdt: 3.78,
     });
@@ -403,7 +403,7 @@ describe("Cashback", () => {
     const summary = applyCashback(
       calculation.result,
       { methodId: "mexc-card", methodName: "MEXC Card" },
-      12.8083,
+      12.6815,
       "USDT",
       3.72,
     );
@@ -411,9 +411,9 @@ describe("Cashback", () => {
     expect(summary.initialPenRequired).toBe(
       calculation.result.initialPenRequired,
     );
-    expect(summary.cashbackValuePen).toBeCloseTo(47.6469, 4);
+    expect(summary.cashbackValuePen).toBeCloseTo(47.1752, 4);
     expect(summary.netEconomicCostPen).toBeCloseTo(
-      summary.initialPenRequired - 47.6469,
+      summary.initialPenRequired - 47.1752,
       4,
     );
   });

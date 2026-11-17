@@ -94,6 +94,13 @@ export function CalculationBreakdown({
       />
       {breakdown.cashbackRate > 0 ? (
         <>
+          {breakdown.cashbackBaseUSD !== breakdown.totalBeforeCashbackUSD ? (
+            <BreakdownRow
+              label="Base del cashback"
+              value={formatUsd(breakdown.cashbackBaseUSD)}
+              group="cashback"
+            />
+          ) : null}
           {breakdown.cashbackTierLabel ? (
             <BreakdownRow
               label="Nivel de cashback"

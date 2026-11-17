@@ -29,6 +29,9 @@
 - Cashback: 2%.
 - Límite mensual: 5 USDG.
 - Gasto mensual necesario para aprovechar todo el cashback: 250 USD.
+- Base del cashback: se calcula sobre el monto de la compra en moneda
+  local y luego se convierte a USDG; las comisiones no forman parte de
+  la base (OKX Card Cashback Program FAQ).
 
 **Requisitos**
 - Utilizar USDG para realizar las compras.
@@ -47,6 +50,8 @@
 ## 3. Binance Card
 
 La tarjeta tiene tres variantes según el activo con el que se paga. Comparten red y cashback; cambian las comisiones.
+
+El cashback se calcula sobre el monto de la compra convertido a USD, no sobre el total con comisiones: las comisiones no son gasto elegible (FAQ del cashback del Global Program).
 
 ### 3.1 Binance Card (USDC)
 
@@ -146,6 +151,9 @@ Aplica la misma tabla de niveles que las variantes USDC y USDT: 1.5%, 2.0% y 3.0
 - Cashback: 1%.
 - Límite: Ilimitado.
 - Condición: Cashback disponible para nuestro perfil.
+- Base del cashback: el monto de cada compra ("1% de devolución de
+  todas tus compras"); la comisión por conversión de moneda del
+  tarifario no forma parte de la base (página oficial del cashback).
 
 **Documentación**
 - [Tarifario de gastos y comisiones](https://assets.ctfassets.net/rct0309xw2p8/3ygDPRQI3L0JD7iaM14FxF/270ced0683c91d4c3a7168d625fefefa/tarjeta_de_credito_io_tarifario_de_gastos_y_comisiones.pdf)
@@ -200,6 +208,11 @@ El cashback depende del nivel M-Score alcanzado.
 | Standard | 350 - 599 | 4% | 100 USDT |
 | Premier | 600 - 799 | 6% | 300 USDT |
 | Elite | 800 o más | 10% | 800 USDT |
+
+- Base del cashback: el gasto del mes, de modo que las comisiones no
+  reducen lo ganado. El ejemplo oficial de la documentación (compra de
+  100 USD con 101 USDT descontados) confirma que la base es el monto
+  de compra.
 
 **Requisitos**
 - Mantener el nivel Standard (M-Score entre 350 y 599) para acceder al cashback del 4%.

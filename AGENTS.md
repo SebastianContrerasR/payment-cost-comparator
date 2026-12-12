@@ -94,6 +94,14 @@ Reglas de compra:
   (soles convertidos a USD digitales a una tasa editable en la
   fuente, default 3.52). El saldo es USD digital
   unificado: Takenos no especifica si el respaldo es USDT o USDC.
+- El mejor método es el de menor costo neto en PEN (desembolso de su
+  mejor ruta menos el cashback valorado a su tipo efectivo); se destaca
+  igual en el banner y en ambas tablas. El tipo de cambio efectivo de
+  una ruta es PEN requerido ÷ saldo recibido (tasa de la fuente +
+  comisiones, red y conversión, por unidad del activo destino;
+  USDT/USDC/USD a la par salvo USDT→USDG). La tabla de fondeo se
+  ordena por costo neto ascendente por defecto y sus columnas son
+  ordenables.
 - Cada método declara `supportedCurrencies`; PayPay es solo `JPY` y se
   excluye de la comparación en USD.
 - `useActiveMethods` controla qué métodos entran a la comparación. Por

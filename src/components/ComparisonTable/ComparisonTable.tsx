@@ -363,7 +363,7 @@ export function ComparisonTable({
               </button>
             </div>
             {cheapestId === method.id ? (
-              <span className="chip chip-cheap">Más barato</span>
+              <span className="chip chip-cheap">Menor costo neto</span>
             ) : null}
             <span className="cell-sub">{method.provider}</span>
           </div>
@@ -447,11 +447,14 @@ export function ComparisonTable({
   return (
     <section className="card table-card" aria-label="Tabla comparativa">
       <div className="table-toolbar">
-        <p className="table-units">
-          {purchaseCurrency === "USD"
-            ? "Importes en USD · compra en dólares sin conversión de divisa"
-            : "Importes en USD · tipo de cambio en JPY/USD"}
-        </p>
+        <div className="table-heading">
+          <h2 className="card-title">Comparación de métodos de pago</h2>
+          <p className="table-units">
+            {purchaseCurrency === "USD"
+              ? "Importes en USD · compra en dólares sin conversión de divisa"
+              : "Importes en USD · tipo de cambio en JPY/USD"}
+          </p>
+        </div>
         <ColumnPicker
           columns={pickerColumns}
           visible={visibleColumns}

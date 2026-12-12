@@ -93,7 +93,7 @@ const fundingSources: FundingSource[] = [
   {
     id: "takenos-pen",
     platform: "takenos",
-    label: "Takenos (soles → USD)",
+    label: "Takenos",
     penPerUsdt: 3.52,
     rateLabel: "Cambio (S/ por USD acreditado)",
     fee: {

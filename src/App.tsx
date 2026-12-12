@@ -108,36 +108,12 @@ export default function App() {
     [results],
   );
 
-  const penBest = useMemo(() => {
-    const candidates: Array<{
-      result: OkCalculationResult;
-      pen: number;
-      cashback: string | null;
-    }> = [];
-    for (const result of results.filter(isOkResult)) {
-      const summary = funding.byMethodId[result.method.id];
-      if (!summary || !Number.isFinite(summary.penPerPurchase)) {
-        continue;
-      }
-      candidates.push({
-        result,
-        pen: summary.penPerPurchase,
-        cashback:
-          summary.cashbackAmount > 0
-            ? `${formatUsd(summary.cashbackAmount, 2)} ${summary.cashbackAsset}`
-            : null,
-      });
-    }
-    if (candidates.length === 0) {
-      return undefined;
-    }
-    return candidates.reduce((best, current) =>
-      current.pen < best.pen ? current : best,
-    );
-  }, [results, funding.byMethodId]);
-
+  const winnerView =
+    funding.methodViews.find(
+      (view) => view.methodId === funding.winnerMethodId && view.best !== null,
+    ) ?? null;
   const bestId =
-    (penBest ? penBest.result.method.id : bestResult?.method.id) ?? cheapestId;
+    funding.winnerMethodId ?? bestResult?.method.id ?? cheapestId;
 
   const selectedResult = useMemo(
     () =>
@@ -283,16 +259,27 @@ export default function App() {
           </>
         )}
 
-        {penBest ? (
+        {winnerView?.best ? (
           <section className="summary-banner" role="status">
-            El método con menor desembolso es{" "}
-            <strong>{penBest.result.method.name}</strong> con{" "}
-            <strong>{formatPen(penBest.pen)}</strong> por compra.
-            {penBest.cashback ? (
+            El método con menor costo neto es{" "}
+            <strong>{winnerView.methodName}</strong> con{" "}
+            <strong>
+              {formatPen(
+                winnerView.best.netEconomicCostPen ??
+                  winnerView.best.penPerPurchase,
+              )}
+            </strong>{" "}
+            por compra (desembolso{" "}
+            {formatPen(winnerView.best.penPerPurchase)}).
+            {winnerView.best.cashbackAmount > 0 ? (
               <>
                 {" "}
-                Cashback estimado: <strong>{penBest.cashback}</strong>, para la
-                siguiente compra.
+                Cashback estimado:{" "}
+                <strong>
+                  {formatUsd(winnerView.best.cashbackAmount, 2)}{" "}
+                  {winnerView.best.cashbackAsset}
+                </strong>
+                , para la siguiente compra.
               </>
             ) : null}
           </section>

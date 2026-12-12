@@ -68,6 +68,7 @@ export interface PaymentMethod {
   exchangeRateKey: string;
   supportedCurrencies: PurchaseCurrency[];
   enabled: boolean;
+  isCreditCard?: boolean;
   fees: FeesConfig;
   cashback: CashbackConfig;
   funding: FundingRequirement | null;
@@ -244,6 +245,7 @@ export interface FundingStepResult {
   inputAmount: number;
   outputAmount: number;
   costAmount: number;
+  conversionRate?: number;
   asset: Asset;
   network: string | null;
   notes: string[];

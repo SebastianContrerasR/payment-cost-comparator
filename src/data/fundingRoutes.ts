@@ -356,7 +356,7 @@ const fundingRoutes: FundingRoute[] = [
   },
   {
     id: "takenos-pen-takenos",
-    label: "Takenos (soles → USD)",
+    label: "Takenos",
     sourceId: "takenos-pen",
     asset: "USD",
     steps: [],

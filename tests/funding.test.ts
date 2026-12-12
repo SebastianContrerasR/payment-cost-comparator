@@ -418,6 +418,40 @@ describe("Cashback", () => {
     );
   });
 
+  it("la ruta Binance → Takenos elige BEP20 y la de soles no suma comisión de depósito", () => {
+    const crypto = calculateFunding({
+      route: routeById("binance-p2p-takenos"),
+      source: sourceById("binance-p2p"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.78,
+    });
+
+    if (crypto.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${crypto.reason}`);
+    }
+
+    const transfer = crypto.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(transfer?.network).toBe("BEP20");
+
+    const pen = calculateFunding({
+      route: routeById("takenos-pen-takenos"),
+      source: sourceById("takenos-pen"),
+      targetAmount: 100,
+      targetAsset: "USD",
+      penPerUsdt: 3.52,
+    });
+
+    if (pen.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${pen.reason}`);
+    }
+
+    expect(pen.result.steps).toHaveLength(0);
+    expect(pen.result.initialPenRequired).toBeCloseTo(352, 4);
+  });
+
   it("reparte los costos fijos entre las compras del depósito", () => {
     const base = {
       route: routeById("binance-p2p-mexc"),

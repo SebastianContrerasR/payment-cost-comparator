@@ -64,6 +64,7 @@ describe("Regresión contra el Excel de referencia", () => {
       "io",
       "bitget-card",
       "mexc-card",
+      "takenos-card",
     ]);
   });
 
@@ -73,7 +74,7 @@ describe("Regresión contra el Excel de referencia", () => {
       { currency: "JPY", amount: EXCEL_AMOUNT_JPY },
       EXCEL_EXCHANGE_RATES,
     );
-    expect(comparison.results).toHaveLength(7);
+    expect(comparison.results).toHaveLength(8);
     expect(comparison.cheapestId).toBe("mexc-card");
   });
 
@@ -214,6 +215,23 @@ describe("Pasos intermedios del Excel", () => {
     expect(breakdown.potentialCashbackUSD).toBeCloseTo(12.6815, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(breakdown.potentialCashbackUSD);
     expect(breakdown.totalUSD).toBeCloseTo(307.5261665, 4);
+  });
+
+  it("TakeCard: Visa sin FX fee, comisión por compra del 1% y sin cashback", () => {
+    const result = calculateOk(
+      methodById("takenos-card"),
+      EXCEL_AMOUNT_JPY,
+      EXCEL_EXCHANGE_RATES,
+    );
+    const { breakdown } = result;
+    expect(breakdown.afterFxUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.afterCryptoUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.otherFeeLines).toHaveLength(1);
+    expect(breakdown.otherFeeLines[0].rule.id).toBe("purchase-fee");
+    expect(breakdown.otherFeesCostUSD).toBeCloseTo(3.1703729, 3);
+    expect(breakdown.totalBeforeCashbackUSD).toBeCloseTo(320.2076579, 4);
+    expect(breakdown.effectiveCashbackUSD).toBe(0);
+    expect(breakdown.totalUSD).toBeCloseTo(320.2076579, 4);
   });
 });
 
@@ -446,9 +464,18 @@ describe("Compras en dólares", () => {
     expect(roundTo(usdtCard.breakdown.totalUSD, 4)).toBe(494.5);
   });
 
+  it("TakeCard en dólares: 500 más el 1% de comisión son 505 sin cashback", () => {
+    const result = calculateMethod(methodById("takenos-card"), usdPurchase, {});
+    if (result.status !== "ok") {
+      throw new Error("El escenario USD debe calcular correctamente.");
+    }
+    expect(roundTo(result.breakdown.totalUSD, 4)).toBe(505);
+    expect(result.breakdown.effectiveCashbackUSD).toBe(0);
+  });
+
   it("excluye PayPay y elige el menor costo en dólares", () => {
     const comparison = compareMethods(paymentMethods, usdPurchase, {});
-    expect(comparison.results).toHaveLength(6);
+    expect(comparison.results).toHaveLength(7);
     expect(comparison.results.map((result) => result.method.id)).not.toContain(
       "binance-paypay",
     );

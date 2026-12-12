@@ -435,6 +435,65 @@ const paymentMethods: PaymentMethod[] = [
       },
     ],
   },
+  {
+    id: "takenos-card",
+    name: "TakeCard (Takenos)",
+    provider: "Takenos",
+    network: "Visa",
+    exchangeRateKey: "visa",
+    supportedCurrencies: ["JPY", "USD"],
+    enabled: true,
+    fees: {
+      fxFee: 0,
+      cryptoFee: 0,
+      otherFees: [
+        {
+          id: "purchase-fee",
+          name: "Comisión por compra",
+          type: "percentage",
+          value: 0.01,
+          description:
+            "Comisión del 1% por compra con la TakeCard. No hay FX fee ni comisión de conversión a cripto: en pagos en USD la conversión es 1:1 y en otras monedas Visa aplica su tipo de cambio oficial.",
+        },
+      ],
+    },
+    cashback: {
+      rate: 0,
+      cap: null,
+      currency: "",
+      base: "amountAfterFees",
+    },
+    funding: { account: "takenos:wallet", asset: "USD" },
+    requirements: [
+      "Tener saldo en USD en Takenos (dólares digitales).",
+      "La TakeCard virtual cuesta 5 USD de activación por única vez; no forma parte del costo por compra.",
+    ],
+    observations: [
+      "Comisión por compra del 1% sobre el monto: una compra de 100 USD descuenta 101 USD según la documentación oficial.",
+      "Sin FX fee adicional: Visa convierte al tipo de cambio oficial vigente; en pagos en USD no hay ajuste de divisa.",
+      "Sin cashback según la documentación oficial de la tarjeta.",
+      "El saldo es USD digital unificado; Takenos no especifica si está respaldado en USDT o USDC.",
+      "La activación de la tarjeta virtual cuesta 5 USD por única vez y no se incluye en el cálculo por compra.",
+    ],
+    sources: [
+      {
+        label: "Comisiones de Takenos",
+        url: "https://takenos.com/blog/takenos-y-sus-comisiones-cu%C3%A1les-son-los-costos-y-comisiones-de-takenos",
+      },
+      {
+        label: "Costos y comisiones de la TakeCard",
+        url: "https://help.takenos.com/en/articles/9718086-cuales-son-los-costos-y-comisiones-de-la-takecard",
+      },
+      {
+        label: "Tipo de cambio con la TakeCard",
+        url: "https://help.takenos.com/en/articles/9718013-como-se-aplica-el-tipo-de-cambio-con-la-takecard",
+      },
+      {
+        label: "Recibir criptomonedas (USDT/USDC) en Takenos",
+        url: "https://help.takenos.com/en/articles/10706486-como-puedo-recibir-criptomonedas-usdt-o-usdc-en-takenos",
+      },
+    ],
+  },
 ];
 
 export default paymentMethods;

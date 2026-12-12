@@ -281,6 +281,43 @@ const fundingRoutes: FundingRoute[] = [
       "Sin transferencia ni conversión: pagas la deuda de la tarjeta en soles.",
     ],
   },
+  {
+    id: "binance-p2p-takenos",
+    label: "Binance P2P → Takenos",
+    sourceId: "binance-p2p",
+    asset: "USD",
+    steps: [
+      {
+        id: "binance-takenos-transfer",
+        kind: "transfer",
+        label: "Binance → Takenos",
+        from: "binance:spot",
+        to: "takenos:wallet",
+        network: "auto",
+        notes: [
+          "Takenos no cobra por recibir USDT/USDC: el costo de la transferencia es el retiro de Binance en la red elegida.",
+          "La red automática elige la opción más barata compatible entre ambas plataformas (BEP20); la red Tron cuesta 5 USD según la documentación de Takenos.",
+          "El saldo se acredita como USD digitales; Takenos no especifica si el respaldo es USDT o USDC.",
+        ],
+      },
+    ],
+    enabled: true,
+    notes: [
+      "Prueba del usuario: un envío de 765 USDT desde Binance por BEP20 se acreditó en Takenos sin comisión de recepción.",
+    ],
+  },
+  {
+    id: "takenos-pen-takenos",
+    label: "Takenos (soles → USD)",
+    sourceId: "takenos-pen",
+    asset: "USD",
+    steps: [],
+    enabled: true,
+    notes: [
+      "Sin transferencia ni conversión cripto: los soles se convierten a USD digitales a la tasa de Takenos (editable en la fuente).",
+      "Vía CCI o por número de teléfono desde Yape, Plin u otra billetera (en Yape se elige LIGO como banco destino).",
+    ],
+  },
 ];
 
 export default fundingRoutes;

@@ -84,6 +84,14 @@ Reglas de compra:
   comisiones, según la documentación oficial de cada proveedor. Bybit
   y Bitget mantienen `amountAfterFees` hasta auditarlos (hoy
   `enabled: false`).
+- TakeCard (Takenos) es el método `takenos-card`: Visa emitida en EE.
+  UU., sin FX fee ni comisión de conversión cripto, comisión por
+  compra del 1% en `otherFees` y sin cashback. Su fondeo tiene dos
+  rutas: `binance-p2p-takenos` (USDT desde Binance, red automática —
+  en la práctica BEP20, la única barata que Takenos lista) y
+  `takenos-pen-takenos` (soles convertidos a USD digitales a una tasa
+  editable en la fuente, default 3.52). El saldo es USD digital
+  unificado: Takenos no especifica si el respaldo es USDT o USDC.
 - Cada método declara `supportedCurrencies`; PayPay es solo `JPY` y se
   excluye de la comparación en USD.
 - `useActiveMethods` controla qué métodos entran a la comparación. Por

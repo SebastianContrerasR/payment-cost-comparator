@@ -68,7 +68,10 @@ Card (USDT)** no forma parte del Excel; con los mismos valores de referencia su
 total es **320.3541 USD** en JPY 50 000 y **494.50 USD** en una compra de 500 USD.
 La variante **Binance Card (U)** tampoco forma parte del Excel: con las tarifas
 especiales del token U (FX 0% y conversión 0%) su total es **311.0912 USD** en
-JPY 50 000 y **490 USD** en una compra de 500 USD.
+JPY 50 000 y **490 USD** en una compra de 500 USD. La **TakeCard (Takenos)**
+tampoco forma parte del Excel: Visa sin FX fee, comisión por compra del 1% y
+sin cashback, su total es **320.2077 USD** en JPY 50 000 y **505 USD** en una
+compra de 500 USD.
 
 ### Cashback por niveles de Binance Card
 

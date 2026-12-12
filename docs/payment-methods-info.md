@@ -223,3 +223,45 @@ El cashback depende del nivel M-Score alcanzado.
 **Documentación**
 - [Comisiones de MEXC Card](https://www.mexc.com/support/article/understanding-the-mexc-card-446453561133852672)
 - [Cashback de MEXC Card](https://www.mexc.com/learn/article/what-is-the-mexc-global-card-cashback-7-apr-fees-limits-and-how-to-apply/1#cashback-of-4-to-10-paid-in-usdt)
+
+---
+
+## 8. Takenos — TakeCard
+
+**Página oficial**
+- [Takenos](https://takenos.com/)
+
+**Comisiones**
+- Red de pago: Visa. La tarjeta está emitida en Estados Unidos.
+- Comisión por compra: 1%.
+- FX Fee: 0%. Pagos en USD 1:1 sin ajuste de divisa; en otras
+  monedas Visa convierte al tipo de cambio oficial vigente al día de
+  la transacción.
+- Comisión por conversión de criptomonedas: 0% — el saldo ya es USD
+  digital.
+- Activación de la tarjeta virtual: 5 USD por única vez (no se
+  incluye en el costo por compra).
+
+**Cashback actual**
+- Sin cashback documentado.
+
+**Fondeo**
+- USDT/USDC desde exchanges: sin comisión de recepción. Redes
+  compatibles: BNB Smart Chain (BEP20), Polygon, Tron y Ethereum.
+  La documentación advierte que la red Tron cuesta 5 USD.
+- Soles (Perú): conversión automática a USD digitales sin comisión
+  de depósito, por transferencia CCI o vinculando el número de
+  teléfono (desde Yape o Plin se elige LIGO como banco destino).
+  Monto entre S/ 2 y S/ 30,000. La tasa la muestra la app antes de
+  confirmar; la referencia observada en diciembre de 2026 es
+  3.52 S/ por USD (configurable en la app comparadora).
+- El saldo es USD digital unificado: Takenos no especifica si el
+  respaldo es USDT o USDC.
+
+**Documentación**
+- [Comisiones de Takenos](https://takenos.com/blog/takenos-y-sus-comisiones-cu%C3%A1les-son-los-costos-y-comisiones-de-takenos)
+- [Costos y comisiones de la TakeCard](https://help.takenos.com/en/articles/9718086-cuales-son-los-costos-y-comisiones-de-la-takecard)
+- [Tipo de cambio con la TakeCard](https://help.takenos.com/en/articles/9718013-como-se-aplica-el-tipo-de-cambio-con-la-takecard)
+- [Recibir criptomonedas (USDT/USDC) en Takenos](https://help.takenos.com/en/articles/10706486-como-puedo-recibir-criptomonedas-usdt-o-usdc-en-takenos)
+- [Recibir soles en Perú](https://help.takenos.com/en/articles/12768542-como-puedo-recibir-soles-en-peru)
+- [Cargar Takenos desde Yape (Perú)](https://takenos.com/blog/cargar-takenos-desde-yape-peru)

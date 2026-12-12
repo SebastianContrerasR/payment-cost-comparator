@@ -467,6 +467,23 @@ describe("Cashback", () => {
       (step) => step.kind === "transfer",
     );
     expect(okxTransfer?.network).toBe("ERC20");
+
+    const ligopay = calculateFunding({
+      route: routeById("ligopay-takenos"),
+      source: sourceById("okx-ligopay"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.79,
+    });
+
+    if (ligopay.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${ligopay.reason}`);
+    }
+
+    const ligopayTransfer = ligopay.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(ligopayTransfer?.network).toBe("ERC20");
   });
 
   it("reparte los costos fijos entre las compras del depósito", () => {

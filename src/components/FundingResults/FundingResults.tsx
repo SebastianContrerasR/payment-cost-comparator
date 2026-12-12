@@ -271,6 +271,22 @@ export function FundingResults({ model }: FundingResultsProps) {
         los planes B de esa misma fila: otras fuentes y otras redes, con su
         costo y el motivo por el que se descartaron.
       </p>
+      <div className="funding-legend" aria-label="Leyenda de colores de la tabla">
+        <span className="funding-legend-item">
+          <span
+            className="funding-legend-dot funding-legend-dot--best"
+            aria-hidden="true"
+          />
+          Más barato por compra
+        </span>
+        <span className="funding-legend-item">
+          <span
+            className="funding-legend-dot funding-legend-dot--credit"
+            aria-hidden="true"
+          />
+          Tarjeta de crédito · saldo requerido en USD
+        </span>
+      </div>
       <div
         className="funding-table"
         role="table"

@@ -45,13 +45,13 @@ describe("App (renderizado inicial)", () => {
     expect(html).not.toContain('data-method-id="bitget-card"');
   });
 
-  it("permite activar y desactivar métodos desde la configuración", () => {
+  it("muestra el selector de métodos de pago cerrado por defecto", () => {
     expect(html).toContain("Métodos de pago");
     expect(html).toContain("8 activos");
-    expect(html).toContain("Bybit Card");
-    expect(html).toContain("Bitget Card");
-    expect(html).toContain("Todos");
-    expect(html).toContain("Restablecer");
+    expect(html).toContain(
+      'aria-label="Métodos de pago: 8 activos. Editar selección"',
+    );
+    expect(html).toContain('aria-expanded="false"');
   });
 
   it("ofrece alternar toda la configuración entre inputs individuales y JSON", () => {
@@ -138,6 +138,9 @@ describe("App (renderizado inicial)", () => {
     );
     expect(html).toContain("Pago de tarjeta IO");
     expect(html).toContain("funding-table-row--credit");
+    expect(html).toContain("Leyenda de colores de la tabla");
+    expect(html).toContain("Más barato por compra");
+    expect(html).toContain("Tarjeta de crédito · saldo requerido en USD");
     expect(html).toContain("Costo neto");
     expect(html).toContain("funding-net-lowest");
     expect(html.indexOf("Ver desglose de la ruta de IO")).toBeGreaterThan(
@@ -209,12 +212,10 @@ describe("InputPanel (compra en USD)", () => {
     expect(usdHtml).not.toContain("Tipo de cambio PayPay");
   });
 
-  it("bloquea los métodos que no están disponibles para la moneda", () => {
+  it("muestra el selector de métodos cerrado en compras en dólares", () => {
     expect(usdHtml).toContain("Métodos de pago");
     expect(usdHtml).toContain("7 activos");
-    expect(usdHtml).toContain("Binance PayPay");
-    expect(usdHtml).toContain("Solo JPY");
-    expect(usdHtml).toContain("disabled");
+    expect(usdHtml).toContain('aria-expanded="false"');
   });
 
   it("explica que el pago en dólares no tiene conversión ni cross-border", () => {

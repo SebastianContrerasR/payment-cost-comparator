@@ -1437,24 +1437,14 @@ code {
   position: relative;
 }
 
-.method-picker > summary {
-  width: 100%;
-  justify-content: space-between;
-  list-style: none;
-}
-
-.method-picker > summary::-webkit-details-marker,
-.method-picker > summary::marker {
-  display: none;
-  content: "";
-}
-
-.method-picker[open] > summary {
+.method-picker.is-open > .method-picker-button {
   border-color: var(--accent);
   color: var(--accent);
 }
 
 .method-picker-button {
+  width: 100%;
+  justify-content: space-between;
   min-height: 40px;
 }
 
@@ -1474,7 +1464,7 @@ code {
   transition: transform 120ms ease;
 }
 
-.method-picker[open] .method-picker-arrow {
+.method-picker.is-open .method-picker-arrow {
   transform: rotate(180deg);
 }
 
@@ -2258,6 +2248,44 @@ code {
 
 .funding-winner strong {
   color: var(--success);
+}
+
+.funding-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 10px;
+}
+
+.funding-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.funding-legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid var(--border-strong);
+}
+
+.funding-legend-dot--best {
+  background: var(--success-soft);
+  border-color: var(--success-border);
+  box-shadow: inset 3px 0 0 var(--success);
+}
+
+.funding-legend-dot--credit {
+  background: var(--credit-bg);
+  border-color: var(--credit-accent);
+  box-shadow: inset 3px 0 0 var(--credit-accent);
 }
 
 .funding-alternatives {

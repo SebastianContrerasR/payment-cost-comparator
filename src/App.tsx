@@ -4,6 +4,10 @@ import ComparisonTable, {
   type SortState,
 } from "./components/ComparisonTable/ComparisonTable";
 import ConfigJsonEditor from "./components/ConfigJsonEditor/ConfigJsonEditor";
+import {
+  parseConfigJson,
+  type ConfigJsonValues,
+} from "./components/ConfigJsonEditor/configJson";
 import FundingInputs from "./components/FundingInputs/FundingInputs";
 import FundingResults from "./components/FundingResults/FundingResults";
 import InputPanel, { RATE_KEYS } from "./components/InputPanel/InputPanel";
@@ -19,18 +23,53 @@ import { useFunding } from "./hooks/useFunding";
 import { usePurchaseInputs } from "./hooks/usePurchaseInputs";
 import { useTheme } from "./hooks/useTheme";
 import { useVisibleColumns } from "./hooks/useVisibleColumns";
+import ShareButton from "./components/ShareButton/ShareButton";
+import { decodeConfigParam, encodeConfigParam } from "./utils/configUrl";
 import { formatPen, formatUsd } from "./utils/currency";
 
+function readUrlConfigValue(): ConfigJsonValues | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const param = new URLSearchParams(window.location.search).get("config");
+    if (!param) {
+      return null;
+    }
+    const document = decodeConfigParam(param);
+    if (document === null) {
+      return null;
+    }
+    const parsed = parseConfigJson(JSON.stringify(document), {
+      rateKeys: RATE_KEYS,
+      knownMethodIds: paymentMethods.map((method) => method.id),
+    });
+    return parsed.ok ? parsed.value : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
+  const [urlConfig] = useState(readUrlConfigValue);
   const {
     currency,
     amount,
+    amounts,
     exchangeRates,
     setCurrency,
     setAmount,
     setExchangeRate,
     applyPurchaseInputs,
-  } = usePurchaseInputs();
+  } = usePurchaseInputs(
+    urlConfig
+      ? {
+          currency: urlConfig.purchase.currency,
+          amount: urlConfig.purchase.amount,
+          exchangeRates: urlConfig.purchase.exchangeRates,
+        }
+      : null,
+  );
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const { themeMode, setThemeMode } = useTheme();
   const [breakdownId, setBreakdownId] = useState<string | null>(null);
@@ -51,7 +90,7 @@ export default function App() {
     selectAllMethods,
     resetMethods,
     setActiveMethods,
-  } = useActiveMethods(paymentMethods);
+  } = useActiveMethods(paymentMethods, urlConfig?.purchase.methods ?? null);
 
   const comparisonMethods = useMemo(
     () =>
@@ -90,7 +129,47 @@ export default function App() {
     purchase,
     exchangeRates,
   );
-  const funding = useFunding(results);
+  const funding = useFunding(results, urlConfig?.funding ?? null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return undefined;
+    }
+    const timer = window.setTimeout(() => {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set(
+          "config",
+          encodeConfigParam({
+            currency,
+            amounts,
+            exchangeRates,
+            methods: activeMethodIds,
+            fundingSettings: funding.settings,
+          }),
+        );
+        window.history.replaceState(null, "", url);
+      } catch {
+        return;
+      }
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [currency, amounts, exchangeRates, activeMethodIds, funding.settings]);
+
+  const buildShareUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set(
+      "config",
+      encodeConfigParam({
+        currency,
+        amounts,
+        exchangeRates,
+        methods: activeMethodIds,
+        fundingSettings: funding.settings,
+      }),
+    );
+    return url.toString();
+  };
 
   const bestResult = useMemo<OkCalculationResult | undefined>(
     () =>
@@ -188,6 +267,7 @@ export default function App() {
       <main className="app-main">
         <div className="config-toolbar">
           <span className="config-toolbar-label">Configuración</span>
+          <div className="config-toolbar-actions">
           <div
             className="input-mode-toggle"
             role="group"
@@ -213,6 +293,8 @@ export default function App() {
             >
               JSON
             </button>
+          </div>
+          <ShareButton buildUrl={buildShareUrl} />
           </div>
         </div>
 

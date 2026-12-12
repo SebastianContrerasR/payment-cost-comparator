@@ -40,16 +40,25 @@ function readStoredActiveMethods(
   }
 }
 
-export function useActiveMethods(methods: readonly PaymentMethod[]): {
+export function useActiveMethods(
+  methods: readonly PaymentMethod[],
+  initialOverride?: readonly string[] | null,
+): {
   activeMethodIds: string[];
   toggleMethod: (id: string) => void;
   selectAllMethods: () => void;
   resetMethods: () => void;
   setActiveMethods: (ids: readonly string[]) => void;
 } {
-  const [activeMethodIds, setActiveMethodIds] = useState<string[]>(() =>
-    readStoredActiveMethods(methods),
-  );
+  const [activeMethodIds, setActiveMethodIds] = useState<string[]>(() => {
+    if (initialOverride) {
+      const knownIds = new Set(methods.map((method) => method.id));
+      return Array.from(
+        new Set(initialOverride.filter((id) => knownIds.has(id))),
+      );
+    }
+    return readStoredActiveMethods(methods);
+  });
 
   useEffect(() => {
     try {

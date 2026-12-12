@@ -6,12 +6,12 @@ import type {
 
 const STORAGE_KEY = "payment-cost-comparator.purchase-inputs";
 
-const DEFAULT_AMOUNTS: Record<PurchaseCurrency, number | null> = {
+export const DEFAULT_AMOUNTS: Record<PurchaseCurrency, number | null> = {
   JPY: 50_000,
   USD: 500,
 };
 
-const DEFAULT_EXCHANGE_RATES: ExchangeRateInput = {
+export const DEFAULT_EXCHANGE_RATES: ExchangeRateInput = {
   visa: 157.710157,
   mastercard: 157.51008064,
   paypay: 157.71524839,
@@ -110,16 +110,36 @@ export function readPurchaseInputs(): PurchaseInputSettings {
   }
 }
 
-export function usePurchaseInputs(): {
+export function mergePurchaseOverride(
+  base: PurchaseInputSettings,
+  override: PurchaseInputUpdate,
+): PurchaseInputSettings {
+  return {
+    currency: override.currency,
+    amounts: {
+      ...base.amounts,
+      [override.currency]: override.amount,
+    },
+    exchangeRates: { ...base.exchangeRates, ...override.exchangeRates },
+  };
+}
+
+export function usePurchaseInputs(
+  initialOverride?: PurchaseInputUpdate | null,
+): {
   currency: PurchaseCurrency;
   amount: number | null;
+  amounts: Record<PurchaseCurrency, number | null>;
   exchangeRates: ExchangeRateInput;
   setCurrency: (currency: PurchaseCurrency) => void;
   setAmount: (value: number | null) => void;
   setExchangeRate: (key: string, value: number | null) => void;
   applyPurchaseInputs: (update: PurchaseInputUpdate) => void;
 } {
-  const [inputs, setInputs] = useState<PurchaseInputSettings>(readPurchaseInputs);
+  const [inputs, setInputs] = useState<PurchaseInputSettings>(() => {
+    const base = readPurchaseInputs();
+    return initialOverride ? mergePurchaseOverride(base, initialOverride) : base;
+  });
 
   useEffect(() => {
     try {
@@ -161,6 +181,7 @@ export function usePurchaseInputs(): {
   return {
     currency: inputs.currency,
     amount: inputs.amounts[inputs.currency],
+    amounts: inputs.amounts,
     exchangeRates: inputs.exchangeRates,
     setCurrency,
     setAmount,

@@ -1,5 +1,5 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import BreakdownModal from "../src/components/BreakdownModal/BreakdownModal";
 import InputPanel from "../src/components/InputPanel/InputPanel";
@@ -9,6 +9,8 @@ import { calculateFunding } from "../src/domain/funding";
 import paymentMethods from "../src/data/paymentMethods";
 import fundingRoutes from "../src/data/fundingRoutes";
 import fundingSources from "../src/data/fundingSources";
+import { encodeConfigParam } from "../src/utils/configUrl";
+import { readFundingSettings } from "../src/hooks/useFunding";
 
 const html = renderToString(<App />);
 
@@ -56,6 +58,10 @@ describe("App (renderizado inicial)", () => {
 
   it("ofrece alternar toda la configuración entre inputs individuales y JSON", () => {
     expect(html).toContain('aria-label="Modo de edición de configuración"');
+    expect(html).toContain("Compartir");
+    expect(html).toContain(
+      'aria-label="Compartir escenario: copia el enlace con la configuración actual"',
+    );
     expect(html).toContain("Configuración");
     expect(html).toContain("Individual");
     expect(html).toContain("JSON");
@@ -367,5 +373,85 @@ describe("BreakdownModal (render SSR)", () => {
     );
     expect(errorHtml).toContain("No se puede calcular con los valores actuales");
     expect(errorHtml).not.toContain("Costo antes de cashback");
+  });
+});
+
+describe("App (precedencia URL sobre storage)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubWindow(search: string, storedPurchase: string | null) {
+    vi.stubGlobal("window", {
+      location: { search, href: `http://localhost/${search}` },
+      localStorage: {
+        getItem: (key: string) =>
+          key === "payment-cost-comparator.purchase-inputs"
+            ? storedPurchase
+            : null,
+        setItem: () => {},
+      },
+    });
+  }
+
+  function storedPurchaseJson(amountJPY: number): string {
+    return JSON.stringify({
+      currency: "JPY",
+      amounts: { JPY: amountJPY, USD: 500 },
+      exchangeRates: {
+        visa: 157.710157,
+        mastercard: 157.51008064,
+        paypay: 157.71524839,
+      },
+    });
+  }
+
+  function validConfigParam(): string {
+    return encodeConfigParam({
+      currency: "JPY",
+      amounts: { JPY: 100000, USD: 500 },
+      exchangeRates: {
+        visa: 157.710157,
+        mastercard: 157.51008064,
+        paypay: 157.71524839,
+      },
+      methods: ["binance-paypay", "io"],
+      fundingSettings: readFundingSettings(),
+    });
+  }
+
+  it("la URL válida manda cuando no hay storage", () => {
+    stubWindow(`?config=${validConfigParam()}`, null);
+
+    const rendered = renderToString(<App />);
+
+    expect(rendered).toContain('value="100000"');
+    expect(rendered).toContain("2 activos");
+  });
+
+  it("la URL válida manda sobre un storage distinto", () => {
+    stubWindow(`?config=${validConfigParam()}`, storedPurchaseJson(77777));
+
+    const rendered = renderToString(<App />);
+
+    expect(rendered).toContain('value="100000"');
+    expect(rendered).not.toContain("77777");
+  });
+
+  it("una URL inválida cae al storage guardado", () => {
+    stubWindow("?config=%25%25%25basura", storedPurchaseJson(77777));
+
+    const rendered = renderToString(<App />);
+
+    expect(rendered).toContain('value="77777"');
+  });
+
+  it("sin URL manda el storage guardado", () => {
+    stubWindow("", storedPurchaseJson(77777));
+
+    const rendered = renderToString(<App />);
+
+    expect(rendered).toContain('value="77777"');
+    expect(rendered).toContain("8 activos");
   });
 });

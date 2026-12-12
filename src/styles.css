@@ -366,6 +366,19 @@ code {
   color: var(--text-muted);
 }
 
+.config-toolbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.share-button.is-copied {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
 .input-mode-toggle {
   display: inline-flex;
   flex: 0 0 auto;

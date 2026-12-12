@@ -184,8 +184,32 @@ export function readFundingSettings(): FundingSettings {
   }
 }
 
-export function useFunding(results: CalculationResult[]): FundingModel {
-  const [settings, setSettings] = useState<FundingSettings>(readFundingSettings);
+export type FundingSettingsOverride = Pick<
+  FundingSettings,
+  "rates" | "fees" | "sourcesEnabled" | "conversionRates"
+>;
+
+export function mergeFundingOverride(
+  base: FundingSettings,
+  override: FundingSettingsOverride,
+): FundingSettings {
+  return {
+    ...base,
+    rates: { ...base.rates, ...override.rates },
+    fees: { ...base.fees, ...override.fees },
+    sourcesEnabled: { ...base.sourcesEnabled, ...override.sourcesEnabled },
+    conversionRates: { ...base.conversionRates, ...override.conversionRates },
+  };
+}
+
+export function useFunding(
+  results: CalculationResult[],
+  initialOverride?: FundingSettingsOverride | null,
+): FundingModel {
+  const [settings, setSettings] = useState<FundingSettings>(() => {
+    const base = readFundingSettings();
+    return initialOverride ? mergeFundingOverride(base, initialOverride) : base;
+  });
 
   useEffect(() => {
     try {

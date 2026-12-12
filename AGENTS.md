@@ -201,6 +201,13 @@ En tema oscuro rigen las variables `--group-*` oscuras de `styles.css`
   y lo aplica en `data-theme`/`color-scheme` del `<html>`; el script
   inline de `index.html` lo anticipa antes del primer pintado. Es una
   preferencia de apariencia: no forma parte del JSON de configuración.
+- La URL comparte el escenario completo con `?config=` (schema
+  compacto v1 en base64url: compra y fondeo, con delta contra los
+  defaults de la app; el orden de métodos y fuentes es
+  solo-agregable). Con `config` válido manda sobre `localStorage` y se
+  persiste en él al montar; si no decodifica o no valida entero, se
+  ignora y manda el storage. La URL se reescribe en vivo (debounce)
+  con cada cambio.
 - `payment-cost-comparator.purchase-inputs` guarda moneda, montos
   JPY/USD y tipos de cambio. Los montos admiten `null` (campo vacío);
   los valores inválidos caen al default por campo, no descartan todo

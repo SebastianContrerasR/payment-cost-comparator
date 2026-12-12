@@ -12,7 +12,7 @@ cashback de Binance Card.
 - **Monto de compra:** en USD también determina el nivel de cashback de Binance Card.
 - **Métodos de pago:** selector con casillas para activar o desactivar cada método; la preferencia se guarda en el navegador. Los métodos no disponibles para la moneda elegida aparecen bloqueados.
 - **Edición JSON:** la configuración completa (compra + fondeo) se alterna entre **Individual** (cards por sección) y **JSON** (un único documento con las secciones `purchase` y `funding`). El JSON cubre solo los inputs visibles — la red de cada ruta se elige en la tabla y no entra —; cada JSON válido se aplica al instante y los errores muestran la ruta exacta (`purchase.amount`, `funding.sources.…`) sin modificar el estado.
-- **Persistencia:** la moneda, los montos JPY/USD y los tipos de cambio conservan el último valor ingresado en `localStorage`.
+- **Persistencia:** la moneda, los montos JPY/USD, los tipos de cambio y el tema elegido (claro, oscuro o sistema; oscuro por defecto) conservan el último valor ingresado en `localStorage`.
 - SPA sin backend: todo corre en el navegador, los datos son configuración por código.
 - Tabla configurable: columnas ocultables desde el botón **Columnas** (con *Seleccionar todo*/*Restablecer*, preferencia persistida) y cabeceras agrupadas por color con **leyenda** al pie: identidad, conversión, comisiones, cashback y resultado.
 - Optimizada para móvil: tabla compacta con la columna del método fija, el selector de columnas como hoja inferior y el desglose del cálculo en un modal/hoja inferior; la información del método se muestra debajo de la tabla.

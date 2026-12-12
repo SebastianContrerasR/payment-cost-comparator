@@ -60,6 +60,15 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("JSON");
   });
 
+  it("muestra el selector de tema con oscuro activo por defecto", () => {
+    expect(html).toContain('aria-label="Tema de la aplicación"');
+    expect(html).toContain(">Claro<");
+    expect(html).toContain(">Oscuro<");
+    expect(html).toContain(">Sistema<");
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('theme-option is-active');
+  });
+
   it("elige al ganador por desembolso en soles con el escenario por defecto", () => {
     expect(html).toContain("menor desembolso");
     expect(html).toContain("Binance PayPay");

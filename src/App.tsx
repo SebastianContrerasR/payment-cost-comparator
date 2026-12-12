@@ -9,6 +9,7 @@ import FundingResults from "./components/FundingResults/FundingResults";
 import InputPanel, { RATE_KEYS } from "./components/InputPanel/InputPanel";
 import BreakdownModal from "./components/BreakdownModal/BreakdownModal";
 import PaymentMethodPanel from "./components/PaymentMethodPanel/PaymentMethodPanel";
+import ThemeToggle from "./components/ThemeToggle/ThemeToggle";
 import paymentMethods from "./data/paymentMethods";
 import { isOkResult } from "./domain/calculator";
 import type { OkCalculationResult } from "./domain/types";
@@ -16,6 +17,7 @@ import { useActiveMethods } from "./hooks/useActiveMethods";
 import { useComparison } from "./hooks/useComparison";
 import { useFunding } from "./hooks/useFunding";
 import { usePurchaseInputs } from "./hooks/usePurchaseInputs";
+import { useTheme } from "./hooks/useTheme";
 import { useVisibleColumns } from "./hooks/useVisibleColumns";
 import { formatPen, formatUsd } from "./utils/currency";
 
@@ -30,6 +32,7 @@ export default function App() {
     applyPurchaseInputs,
   } = usePurchaseInputs();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { themeMode, setThemeMode } = useTheme();
   const [breakdownId, setBreakdownId] = useState<string | null>(null);
   const [configMode, setConfigMode] = useState<"form" | "json">("form");
   const [sort, setSort] = useState<SortState>({
@@ -190,17 +193,20 @@ export default function App() {
   return (
     <div className="page">
       <header className="app-header">
-        <h1>Comparador de métodos de pago</h1>
-        <p className="app-description">
-          {currency === "USD"
-            ? "Compara el costo efectivo de tarjetas y métodos de pago al comprar en dólares: introduce el monto en USD y consulta cómo influyen las comisiones, el cashback y el tipo de cambio de fondeo en el costo final."
-            : "Compara el costo efectivo de tarjetas y métodos de pago al comprar en Japón: introduce el monto en JPY y consulta cómo influyen el tipo de cambio de cada red, las comisiones (FX y cripto), otras comisiones y el cashback en el costo final."}
-        </p>
-        <div className="chip-row">
-          <span className="chip">{`Moneda origen: ${currency}`}</span>
-          <span className="chip">Moneda de referencia: USD</span>
-          <span className="chip">Métodos habilitados: {enabledMethodsCount}</span>
+        <div className="app-header-main">
+          <h1>Comparador de métodos de pago</h1>
+          <p className="app-description">
+            {currency === "USD"
+              ? "Compara el costo efectivo de tarjetas y métodos de pago al comprar en dólares: introduce el monto en USD y consulta cómo influyen las comisiones, el cashback y el tipo de cambio de fondeo en el costo final."
+              : "Compara el costo efectivo de tarjetas y métodos de pago al comprar en Japón: introduce el monto en JPY y consulta cómo influyen el tipo de cambio de cada red, las comisiones (FX y cripto), otras comisiones y el cashback en el costo final."}
+          </p>
+          <div className="chip-row">
+            <span className="chip">{`Moneda origen: ${currency}`}</span>
+            <span className="chip">Moneda de referencia: USD</span>
+            <span className="chip">Métodos habilitados: {enabledMethodsCount}</span>
+          </div>
         </div>
+        <ThemeToggle themeMode={themeMode} onChange={setThemeMode} />
       </header>
 
       <main className="app-main">

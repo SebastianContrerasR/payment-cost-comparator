@@ -3,6 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        var storedTheme = localStorage.getItem(
+          "payment-cost-comparator.theme",
+        );
+        if (
+          storedTheme !== "light" &&
+          storedTheme !== "dark" &&
+          storedTheme !== "system"
+        ) {
+          storedTheme = "dark";
+        }
+        var effectiveTheme =
+          storedTheme === "dark" ||
+          (storedTheme === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches)
+            ? "dark"
+            : "light";
+        document.documentElement.dataset.theme = effectiveTheme;
+        document.documentElement.style.colorScheme = effectiveTheme;
+      } catch (error) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
     <meta
       name="description"
       content="Compara el costo efectivo de tarjetas y métodos de pago al comprar en Japón: tipo de cambio, comisiones FX/crypto, otras comisiones y cashback."

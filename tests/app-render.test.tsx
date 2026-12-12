@@ -138,9 +138,10 @@ describe("App (renderizado inicial)", () => {
     );
     expect(html).toContain("Pago de tarjeta IO");
     expect(html).toContain("funding-table-row--credit");
+    expect((html.match(/funding-table-row--credit/g) ?? []).length).toBe(1);
     expect(html).toContain("Leyenda de colores de la tabla");
     expect(html).toContain("Más barato por compra");
-    expect(html).toContain("Tarjeta de crédito · saldo requerido en USD");
+    expect(html).toContain("Tarjeta de crédito");
     expect(html).toContain("Costo neto");
     expect(html).toContain("funding-net-lowest");
     expect(html.indexOf("Ver desglose de la ruta de IO")).toBeGreaterThan(

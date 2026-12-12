@@ -63,6 +63,7 @@ export interface FundingMethodView {
   methodId: string;
   methodName: string;
   platformLabel: string;
+  isCreditCard: boolean;
   targetAsset: Asset;
   targetAmount: number;
   cashbackTiming: string;
@@ -201,6 +202,7 @@ export function useFunding(results: CalculationResult[]): FundingModel {
         methodId: string;
         methodName: string;
         platform: string;
+        isCreditCard: boolean;
         account: string;
         asset: Asset;
         targetAmount: number;
@@ -218,6 +220,7 @@ export function useFunding(results: CalculationResult[]): FundingModel {
         methodId: result.method.id,
         methodName: result.method.name,
         platform: requirement.account.split(":")[0] ?? requirement.account,
+        isCreditCard: result.method.isCreditCard ?? false,
         account: requirement.account,
         asset: requirement.asset,
         targetAmount: result.breakdown.totalBeforeCashbackUSD,
@@ -426,6 +429,7 @@ export function useFunding(results: CalculationResult[]): FundingModel {
         methodId: method.methodId,
         methodName: method.methodName,
         platformLabel: platformLabel(method.platform),
+        isCreditCard: method.isCreditCard,
         targetAsset: method.asset,
         targetAmount: method.targetAmount,
         cashbackTiming: method.cashbackTiming,

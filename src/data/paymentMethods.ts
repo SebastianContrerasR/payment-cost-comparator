@@ -305,6 +305,7 @@ const paymentMethods: PaymentMethod[] = [
     exchangeRateKey: "visa",
     supportedCurrencies: ["JPY", "USD"],
     enabled: true,
+    isCreditCard: true,
     fees: {
       fxFee: 0.03,
       cryptoFee: 0,

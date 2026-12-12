@@ -68,6 +68,7 @@ export interface PaymentMethod {
   exchangeRateKey: string;
   supportedCurrencies: PurchaseCurrency[];
   enabled: boolean;
+  isCreditCard?: boolean;
   fees: FeesConfig;
   cashback: CashbackConfig;
   funding: FundingRequirement | null;

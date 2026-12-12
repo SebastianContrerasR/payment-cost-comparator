@@ -38,7 +38,7 @@ function MethodRow({
 }) {
   const { best } = view;
   const netPen = netPenOf(view);
-  const isCreditCard = view.targetAsset === "USD";
+  const isCreditCard = view.isCreditCard;
   return (
     <div
       className={`funding-table-row${
@@ -284,7 +284,7 @@ export function FundingResults({ model }: FundingResultsProps) {
             className="funding-legend-dot funding-legend-dot--credit"
             aria-hidden="true"
           />
-          Tarjeta de crédito · saldo requerido en USD
+          Tarjeta de crédito
         </span>
       </div>
       <div

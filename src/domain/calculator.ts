@@ -138,7 +138,11 @@ export function calculateMethod(
       : afterCryptoUSD;
 
   const cashback = resolveCashback(method.cashback, baseAmountUSD);
-  const potentialCashbackUSD = totalBeforeCashbackUSD * cashback.rate;
+  const cashbackBaseUSD =
+    method.cashback.base === "purchaseAmount"
+      ? baseAmountUSD
+      : totalBeforeCashbackUSD;
+  const potentialCashbackUSD = cashbackBaseUSD * cashback.rate;
 
   const cashbackCapUSD = cashback.cap;
   const effectiveCashbackUSD =
@@ -160,6 +164,7 @@ export function calculateMethod(
     otherFeeLines,
     otherFeesCostUSD,
     totalBeforeCashbackUSD,
+    cashbackBaseUSD,
     cashbackRate: cashback.rate,
     cashbackTierLabel: cashback.tierLabel,
     potentialCashbackUSD,

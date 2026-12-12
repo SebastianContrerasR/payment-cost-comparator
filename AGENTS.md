@@ -78,6 +78,22 @@ Reglas de compra:
 - Cashback de Binance: Nivel 1 (<100 USD) 1.5% sin límite; Nivel 2
   (100 a <1,000 USD) 2% sin límite; Nivel 3 (≥1,000 USD) 3% con límite
   de 100 USD.
+- Base del cashback: Binance Card (las tres variantes), OKX Card, MEXC
+  Card e IO usan `base: "purchaseAmount"`: el cashback se calcula sobre
+  el monto de compra convertido a USD, no sobre el total con
+  comisiones, según la documentación oficial de cada proveedor. Bybit
+  y Bitget mantienen `amountAfterFees` hasta auditarlos (hoy
+  `enabled: false`).
+- TakeCard (Takenos) es el método `takenos-card`: Visa emitida en EE.
+  UU., sin FX fee ni comisión de conversión cripto, comisión por
+  compra del 1% en `otherFees` y sin cashback. Su fondeo tiene cuatro
+  rutas: `binance-p2p-takenos` (USDT desde Binance, red automática —
+  en la práctica BEP20, la única barata que Takenos lista),
+  `okx-p2p-takenos` y `ligopay-takenos` (USDT desde OKX, red automática
+  — hoy ERC20 porque OKX no lista BEP20) y `takenos-pen-takenos`
+  (soles convertidos a USD digitales a una tasa editable en la
+  fuente, default 3.52). El saldo es USD digital
+  unificado: Takenos no especifica si el respaldo es USDT o USDC.
 - Cada método declara `supportedCurrencies`; PayPay es solo `JPY` y se
   excluye de la comparación en USD.
 - `useActiveMethods` controla qué métodos entran a la comparación. Por
@@ -121,15 +137,24 @@ Reglas de separación:
 
 Los colores son una sola fuente de verdad; se usan en las cabeceras de
 la tabla (`th-group-*`), en las filas del desglose (`breakdown-row--*`)
-y en la leyenda (`legend-dot--*`):
+y en la leyenda (`legend-dot--*`). Todo color fuera de los bloques de
+tema debe usar variables CSS; los hex solo viven en `:root` (tema
+claro) y en `:root[data-theme="dark"]` (tema oscuro):
 
 | Grupo      | Fondo   | Acento  | Texto    |
 | ---------- | ------- | ------- | -------- |
 | identity   | #f7fafd | —       | neutro   |
 | conversion | #e4efff | #2456e6 | #1d4ed8  |
 | fees       | #fdf3df | #b45309 | #92400e  |
-| cashback   | #e2f4ea | #0d7a4d | #065f46  || funding    | #efe9ff | #6d28d9 | #5b21b6  |
+| cashback   | #e2f4ea | #0d7a4d | #065f46  |
+| funding    | #efe9ff | #6d28d9 | #5b21b6  |
 | result     | #1d4ed8 | #163075 | #ffffff |
+
+En tema oscuro rigen las variables `--group-*` oscuras de `styles.css`
+(conversion: fondo #1a3055, acento #7aa5ff, texto #a9c6ff; fees: fondo
+#3b2f14, acento #e5a83b, texto #f2cd85; cashback: fondo #123527, acento
+#3ecf8e, texto #7fe3b0; funding: fondo #2b1d4f, acento #8b5cf6, texto
+#cdbcfd). El grupo result no cambia entre temas.
 
 ### Accesibilidad
 
@@ -162,6 +187,12 @@ y en la leyenda (`legend-dot--*`):
   sufijo descriptivo (ej.: `payment-cost-comparator.visible-columns`),
   siempre validadas al leer (esquema guardado puede ser viejo) y con
   escritura protegida (modo privado).
+- El tema (`payment-cost-comparator.theme`) guarda `light`, `dark` o
+  `system`. Sin valor válido arranca en `dark`; `system` sigue
+  `prefers-color-scheme` en vivo. `useTheme` resuelve el tema efectivo
+  y lo aplica en `data-theme`/`color-scheme` del `<html>`; el script
+  inline de `index.html` lo anticipa antes del primer pintado. Es una
+  preferencia de apariencia: no forma parte del JSON de configuración.
 - `payment-cost-comparator.purchase-inputs` guarda moneda, montos
   JPY/USD y tipos de cambio. Los montos admiten `null` (campo vacío);
   los valores inválidos caen al default por campo, no descartan todo

@@ -18,7 +18,7 @@ export interface FeeRule {
   description?: string;
 }
 
-export const CASHBACK_BASES = ["amountAfterFees"] as const;
+export const CASHBACK_BASES = ["amountAfterFees", "purchaseAmount"] as const;
 export type CashbackBase = (typeof CASHBACK_BASES)[number];
 
 export interface CashbackTier {
@@ -103,6 +103,8 @@ export interface CalculationBreakdown {
   otherFeesCostUSD: number;
 
   totalBeforeCashbackUSD: number;
+
+  cashbackBaseUSD: number;
 
   cashbackRate: number;
   cashbackTierLabel: string | null;

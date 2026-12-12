@@ -29,6 +29,9 @@
 - Cashback: 2%.
 - Límite mensual: 5 USDG.
 - Gasto mensual necesario para aprovechar todo el cashback: 250 USD.
+- Base del cashback: se calcula sobre el monto de la compra en moneda
+  local y luego se convierte a USDG; las comisiones no forman parte de
+  la base (OKX Card Cashback Program FAQ).
 
 **Requisitos**
 - Utilizar USDG para realizar las compras.
@@ -47,6 +50,8 @@
 ## 3. Binance Card
 
 La tarjeta tiene tres variantes según el activo con el que se paga. Comparten red y cashback; cambian las comisiones.
+
+El cashback se calcula sobre el monto de la compra convertido a USD, no sobre el total con comisiones: las comisiones no son gasto elegible (FAQ del cashback del Global Program).
 
 ### 3.1 Binance Card (USDC)
 
@@ -146,6 +151,9 @@ Aplica la misma tabla de niveles que las variantes USDC y USDT: 1.5%, 2.0% y 3.0
 - Cashback: 1%.
 - Límite: Ilimitado.
 - Condición: Cashback disponible para nuestro perfil.
+- Base del cashback: el monto de cada compra ("1% de devolución de
+  todas tus compras"); la comisión por conversión de moneda del
+  tarifario no forma parte de la base (página oficial del cashback).
 
 **Documentación**
 - [Tarifario de gastos y comisiones](https://assets.ctfassets.net/rct0309xw2p8/3ygDPRQI3L0JD7iaM14FxF/270ced0683c91d4c3a7168d625fefefa/tarjeta_de_credito_io_tarifario_de_gastos_y_comisiones.pdf)
@@ -201,6 +209,11 @@ El cashback depende del nivel M-Score alcanzado.
 | Premier | 600 - 799 | 6% | 300 USDT |
 | Elite | 800 o más | 10% | 800 USDT |
 
+- Base del cashback: el gasto del mes, de modo que las comisiones no
+  reducen lo ganado. El ejemplo oficial de la documentación (compra de
+  100 USD con 101 USDT descontados) confirma que la base es el monto
+  de compra.
+
 **Requisitos**
 - Mantener el nivel Standard (M-Score entre 350 y 599) para acceder al cashback del 4%.
 
@@ -210,3 +223,45 @@ El cashback depende del nivel M-Score alcanzado.
 **Documentación**
 - [Comisiones de MEXC Card](https://www.mexc.com/support/article/understanding-the-mexc-card-446453561133852672)
 - [Cashback de MEXC Card](https://www.mexc.com/learn/article/what-is-the-mexc-global-card-cashback-7-apr-fees-limits-and-how-to-apply/1#cashback-of-4-to-10-paid-in-usdt)
+
+---
+
+## 8. Takenos — TakeCard
+
+**Página oficial**
+- [Takenos](https://takenos.com/)
+
+**Comisiones**
+- Red de pago: Visa. La tarjeta está emitida en Estados Unidos.
+- Comisión por compra: 1%.
+- FX Fee: 0%. Pagos en USD 1:1 sin ajuste de divisa; en otras
+  monedas Visa convierte al tipo de cambio oficial vigente al día de
+  la transacción.
+- Comisión por conversión de criptomonedas: 0% — el saldo ya es USD
+  digital.
+- Activación de la tarjeta virtual: 5 USD por única vez (no se
+  incluye en el costo por compra).
+
+**Cashback actual**
+- Sin cashback documentado.
+
+**Fondeo**
+- USDT/USDC desde exchanges: sin comisión de recepción. Redes
+  compatibles: BNB Smart Chain (BEP20), Polygon, Tron y Ethereum.
+  La documentación advierte que la red Tron cuesta 5 USD.
+- Soles (Perú): conversión automática a USD digitales sin comisión
+  de depósito, por transferencia CCI o vinculando el número de
+  teléfono (desde Yape o Plin se elige LIGO como banco destino).
+  Monto entre S/ 2 y S/ 30,000. La tasa la muestra la app antes de
+  confirmar; la referencia observada en diciembre de 2026 es
+  3.52 S/ por USD (configurable en la app comparadora).
+- El saldo es USD digital unificado: Takenos no especifica si el
+  respaldo es USDT o USDC.
+
+**Documentación**
+- [Comisiones de Takenos](https://takenos.com/blog/takenos-y-sus-comisiones-cu%C3%A1les-son-los-costos-y-comisiones-de-takenos)
+- [Costos y comisiones de la TakeCard](https://help.takenos.com/en/articles/9718086-cuales-son-los-costos-y-comisiones-de-la-takecard)
+- [Tipo de cambio con la TakeCard](https://help.takenos.com/en/articles/9718013-como-se-aplica-el-tipo-de-cambio-con-la-takecard)
+- [Recibir criptomonedas (USDT/USDC) en Takenos](https://help.takenos.com/en/articles/10706486-como-puedo-recibir-criptomonedas-usdt-o-usdc-en-takenos)
+- [Recibir soles en Perú](https://help.takenos.com/en/articles/12768542-como-puedo-recibir-soles-en-peru)
+- [Cargar Takenos desde Yape (Perú)](https://takenos.com/blog/cargar-takenos-desde-yape-peru)

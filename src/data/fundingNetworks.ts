@@ -59,6 +59,13 @@ const mexcNetworks: NetworkFee[] = [
   { ...NETWORK_DEFAULTS, network: "TRC20", networkId: "tron", asset: "USDT", withdrawFee: 1.2, minWithdraw: 2, feeTreatment: "deducted_from_amount" },
 ];
 
+const takenosNetworks: NetworkFee[] = [
+  { ...NETWORK_DEFAULTS, network: "BEP20", networkId: "bep20", asset: "USDT", withdrawFee: 0, minWithdraw: 0, feeTreatment: "deducted_from_amount" },
+  { ...NETWORK_DEFAULTS, network: "Polygon", networkId: "polygon", asset: "USDT", withdrawFee: 0, minWithdraw: 0, feeTreatment: "deducted_from_amount" },
+  { ...NETWORK_DEFAULTS, network: "ERC20", networkId: "ethereum", asset: "USDT", withdrawFee: 0, minWithdraw: 0, feeTreatment: "deducted_from_amount" },
+  { ...NETWORK_DEFAULTS, network: "TRC20", networkId: "tron", asset: "USDT", withdrawFee: 0, minWithdraw: 0, feeTreatment: "deducted_from_amount" },
+];
+
 const fundingPlatforms: PlatformFees[] = [
   {
     platform: "binance",
@@ -90,6 +97,16 @@ const fundingPlatforms: PlatformFees[] = [
     },
     networks: mexcNetworks,
   },
+  {
+    platform: "takenos",
+    label: "Takenos",
+    checkedAt: "2026-12-12",
+    source: {
+      label: "Takenos — recibir criptomonedas (USDT/USDC)",
+      url: "https://help.takenos.com/en/articles/10706486-como-puedo-recibir-criptomonedas-usdt-o-usdc-en-takenos",
+    },
+    networks: takenosNetworks,
+  },
 ];
 
 export const PLATFORM_LABELS: Record<string, string> = {
@@ -97,6 +114,7 @@ export const PLATFORM_LABELS: Record<string, string> = {
   okx: "OKX",
   mexc: "MEXC",
   io: "IO",
+  takenos: "Takenos",
 };
 
 export function platformLabel(platform: string): string {

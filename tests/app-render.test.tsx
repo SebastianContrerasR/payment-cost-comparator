@@ -20,6 +20,7 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("Binance Card (USDC)");
     expect(html).toContain("Binance Card (USDT)");
     expect(html).toContain("Binance Card (U)");
+    expect(html).toContain("TakeCard (Takenos)");
     expect(html).toContain("Moneda de referencia: USD");
   });
 
@@ -46,7 +47,7 @@ describe("App (renderizado inicial)", () => {
 
   it("permite activar y desactivar métodos desde la configuración", () => {
     expect(html).toContain("Métodos de pago");
-    expect(html).toContain("7 activos");
+    expect(html).toContain("8 activos");
     expect(html).toContain("Bybit Card");
     expect(html).toContain("Bitget Card");
     expect(html).toContain("Todos");
@@ -60,11 +61,20 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("JSON");
   });
 
+  it("muestra el selector de tema con oscuro activo por defecto", () => {
+    expect(html).toContain('aria-label="Tema de la aplicación"');
+    expect(html).toContain(">Claro<");
+    expect(html).toContain(">Oscuro<");
+    expect(html).toContain(">Sistema<");
+    expect(html).toContain('aria-pressed="true"');
+    expect(html).toContain('theme-option is-active');
+  });
+
   it("elige al ganador por desembolso en soles con el escenario por defecto", () => {
     expect(html).toContain("menor desembolso");
     expect(html).toContain("Binance PayPay");
     expect(html).toContain("S/ 1,198.63");
-    expect(html).toContain("$307.3994");
+    expect(html).toContain("$307.5262");
 
     expect(html).toContain("Más barato");
     expect(html).toContain("row-cheapest");
@@ -201,7 +211,7 @@ describe("InputPanel (compra en USD)", () => {
 
   it("bloquea los métodos que no están disponibles para la moneda", () => {
     expect(usdHtml).toContain("Métodos de pago");
-    expect(usdHtml).toContain("6 activos");
+    expect(usdHtml).toContain("7 activos");
     expect(usdHtml).toContain("Binance PayPay");
     expect(usdHtml).toContain("Solo JPY");
     expect(usdHtml).toContain("disabled");
@@ -290,6 +300,7 @@ describe("BreakdownModal (render SSR)", () => {
     expect(modalHtml).toContain("breakdown-row--cashback");
     expect(modalHtml).toContain("breakdown-row--result");
     expect(modalHtml).toContain("Costo antes de cashback");
+    expect(modalHtml).toContain("Base del cashback");
   });
 
   it("renderiza el estado de error del método en el modal", () => {

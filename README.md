@@ -12,7 +12,7 @@ cashback de Binance Card.
 - **Monto de compra:** en USD también determina el nivel de cashback de Binance Card.
 - **Métodos de pago:** selector con casillas para activar o desactivar cada método; la preferencia se guarda en el navegador. Los métodos no disponibles para la moneda elegida aparecen bloqueados.
 - **Edición JSON:** la configuración completa (compra + fondeo) se alterna entre **Individual** (cards por sección) y **JSON** (un único documento con las secciones `purchase` y `funding`). El JSON cubre solo los inputs visibles — la red de cada ruta se elige en la tabla y no entra —; cada JSON válido se aplica al instante y los errores muestran la ruta exacta (`purchase.amount`, `funding.sources.…`) sin modificar el estado.
-- **Persistencia:** la moneda, los montos JPY/USD y los tipos de cambio conservan el último valor ingresado en `localStorage`.
+- **Persistencia:** la moneda, los montos JPY/USD, los tipos de cambio y el tema elegido (claro, oscuro o sistema; oscuro por defecto) conservan el último valor ingresado en `localStorage`.
 - SPA sin backend: todo corre en el navegador, los datos son configuración por código.
 - Tabla configurable: columnas ocultables desde el botón **Columnas** (con *Seleccionar todo*/*Restablecer*, preferencia persistida) y cabeceras agrupadas por color con **leyenda** al pie: identidad, conversión, comisiones, cashback y resultado.
 - Optimizada para móvil: tabla compacta con la columna del método fija, el selector de columnas como hoja inferior y el desglose del cálculo en un modal/hoja inferior; la información del método se muestra debajo de la tabla.
@@ -30,9 +30,14 @@ Para cada método habilitado se aplica el flujo del plan (fase 1 - MVP):
 | 2 | FX fee | `montoConFX = montoBaseUSD × (1 + fxFee)` · en USD el FX fee es 0 |
 | 3 | Crypto fee | `montoConCrypto = montoConFX × (1 + cryptoFee)` |
 | 4 | Otras comisiones | `%` → `× (1 + valor)` · fija → `+ valor USD` |
-| 5 | Cashback potencial | `montoConComisiones × cashbackRate` |
+| 5 | Cashback potencial | `baseDelCashback × cashbackRate` |
 | 6 | Cashback efectivo | `min(cashbackPotencial, límiteDisponible)` |
 | 7 | Total | `montoConComisiones − cashbackEfectivo` |
+
+La base del cashback depende del método (`cashback.base`): Binance Card,
+OKX Card, MEXC Card e IO la definen como el monto de compra convertido a
+USD (`purchaseAmount`); Bybit y Bitget usan el total con comisiones
+(`amountAfterFees`).
 
 El tipo de cambio se interpreta como **JPY por USD**. Los cálculos internos no
 redondean nada intermedio; el redondeo ocurre solo al mostrar resultados.
@@ -51,19 +56,22 @@ estos totales como **pruebas de regresión** (véase `tests/calculator.test.ts`)
 | --- | ---: |
 | Binance PayPay | 317.0271 |
 | OKX Card | 312.3543 |
-| Binance Card (USDC) | 317.6303 |
+| Binance Card (USDC) | 317.7638 |
 | Bybit Card | 324.9408 |
-| IO | 323.2829 |
+| IO | 323.3780 |
 | Bitget Card | 317.0895 |
-| MEXC Card | 307.3994 |
+| MEXC Card | 307.5262 |
 
 MEXC Card es el método más barato en este escenario, y por eso la última suite
 también verifica el banner "más económico" de la interfaz. La variante **Binance
 Card (USDT)** no forma parte del Excel; con los mismos valores de referencia su
-total es **320.1688 USD** en JPY 50 000 y **494.41 USD** en una compra de 500 USD.
+total es **320.3541 USD** en JPY 50 000 y **494.50 USD** en una compra de 500 USD.
 La variante **Binance Card (U)** tampoco forma parte del Excel: con las tarifas
 especiales del token U (FX 0% y conversión 0%) su total es **311.0912 USD** en
-JPY 50 000 y **490 USD** en una compra de 500 USD.
+JPY 50 000 y **490 USD** en una compra de 500 USD. La **TakeCard (Takenos)**
+tampoco forma parte del Excel: Visa sin FX fee, comisión por compra del 1% y
+sin cashback, su total es **320.2077 USD** en JPY 50 000 y **505 USD** en una
+compra de 500 USD.
 
 ### Cashback por niveles de Binance Card
 
@@ -94,6 +102,10 @@ monto de compra.
 - **MEXC Card:** el **1%** del Excel es la **Transaction Fee**, modelada como
   regla de "otras comisiones" (no crypto fee).
 - **Bitget:** cashback de **3%** (gasto mensual > 100 USD); la base es 2%.
+- **Base del cashback:** Binance Card, OKX Card, MEXC Card e IO la definen
+  como el monto de compra convertido a USD; las comisiones no son gasto
+  elegible según la documentación oficial de cada proveedor. Bybit y
+  Bitget conservan la base original (total con comisiones), sin auditar.
 - El límite mensual de cashback se considera **completamente disponible**.
 
 ---
@@ -133,6 +145,8 @@ La suite cubre:
   PayPay y totales de referencia en dólares.
 - **Cashback por niveles:** selección del nivel 1, 2 y 3 según el monto de compra,
   incluido el recorte del nivel 3 al límite de 100 USD.
+- **Base del cashback:** `purchaseAmount` calcula sobre el monto de compra y
+  `amountAfterFees` sobre el total con comisiones.
 - **Variante USDT:** totales de referencia en JPY y USD, con crypto fee de 0.9%.
 - **Selección de métodos:** visibilidad de todos los métodos en el selector y bloqueo de los no disponibles para la moneda.
 - **Editores JSON:** round-trip y validación estricta (JSON malformado, tipos, IDs y claves desconocidas, claves faltantes) del JSON global de configuración y de sus secciones `purchase` y `funding`.

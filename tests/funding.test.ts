@@ -391,7 +391,7 @@ describe("Cashback", () => {
     const calculation = calculateFunding({
       route: routeById("binance-p2p-mexc"),
       source: sourceById("binance-p2p"),
-      targetAmount: 307.3994,
+      targetAmount: 307.5262,
       targetAsset: "USDT",
       penPerUsdt: 3.78,
     });
@@ -403,7 +403,7 @@ describe("Cashback", () => {
     const summary = applyCashback(
       calculation.result,
       { methodId: "mexc-card", methodName: "MEXC Card" },
-      12.8083,
+      12.6815,
       "USDT",
       3.72,
     );
@@ -411,11 +411,79 @@ describe("Cashback", () => {
     expect(summary.initialPenRequired).toBe(
       calculation.result.initialPenRequired,
     );
-    expect(summary.cashbackValuePen).toBeCloseTo(47.6469, 4);
+    expect(summary.cashbackValuePen).toBeCloseTo(47.1752, 4);
     expect(summary.netEconomicCostPen).toBeCloseTo(
-      summary.initialPenRequired - 47.6469,
+      summary.initialPenRequired - 47.1752,
       4,
     );
+  });
+
+  it("las rutas cripto a Takenos eligen BEP20 desde Binance y ERC20 desde OKX; la de soles no suma comisión de depósito", () => {
+    const crypto = calculateFunding({
+      route: routeById("binance-p2p-takenos"),
+      source: sourceById("binance-p2p"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.78,
+    });
+
+    if (crypto.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${crypto.reason}`);
+    }
+
+    const transfer = crypto.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(transfer?.network).toBe("BEP20");
+
+    const pen = calculateFunding({
+      route: routeById("takenos-pen-takenos"),
+      source: sourceById("takenos-pen"),
+      targetAmount: 100,
+      targetAsset: "USD",
+      penPerUsdt: 3.52,
+    });
+
+    if (pen.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${pen.reason}`);
+    }
+
+    expect(pen.result.steps).toHaveLength(0);
+    expect(pen.result.initialPenRequired).toBeCloseTo(352, 4);
+
+    const okx = calculateFunding({
+      route: routeById("okx-p2p-takenos"),
+      source: sourceById("okx-p2p"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.79,
+    });
+
+    if (okx.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${okx.reason}`);
+    }
+
+    const okxTransfer = okx.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(okxTransfer?.network).toBe("ERC20");
+
+    const ligopay = calculateFunding({
+      route: routeById("ligopay-takenos"),
+      source: sourceById("okx-ligopay"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.79,
+    });
+
+    if (ligopay.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${ligopay.reason}`);
+    }
+
+    const ligopayTransfer = ligopay.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(ligopayTransfer?.network).toBe("ERC20");
   });
 
   it("reparte los costos fijos entre las compras del depósito", () => {

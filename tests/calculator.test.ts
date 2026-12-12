@@ -19,11 +19,11 @@ const EXCEL_EXCHANGE_RATES: ExchangeRateInput = {
 const EXCEL_EXPECTED_TOTALS: Record<string, number> = {
   "binance-paypay": 317.0271,
   "okx-card": 312.3543,
-  "binance-card": 317.6303,
+  "binance-card": 317.7638,
   "bybit-card": 324.9408,
-  io: 323.2829,
+  io: 323.3780,
   "bitget-card": 317.0895,
-  "mexc-card": 307.3994,
+  "mexc-card": 307.5262,
 };
 
 function methodById(id: string): PaymentMethod {
@@ -64,6 +64,7 @@ describe("Regresión contra el Excel de referencia", () => {
       "io",
       "bitget-card",
       "mexc-card",
+      "takenos-card",
     ]);
   });
 
@@ -73,7 +74,7 @@ describe("Regresión contra el Excel de referencia", () => {
       { currency: "JPY", amount: EXCEL_AMOUNT_JPY },
       EXCEL_EXCHANGE_RATES,
     );
-    expect(comparison.results).toHaveLength(7);
+    expect(comparison.results).toHaveLength(8);
     expect(comparison.cheapestId).toBe("mexc-card");
   });
 
@@ -117,7 +118,7 @@ describe("Pasos intermedios del Excel", () => {
     expect(breakdown.afterFxUSD).toBeCloseTo(317.0372850, 4);
     expect(breakdown.afterCryptoUSD).toBeCloseTo(317.3543223, 4);
     expect(breakdown.totalBeforeCashbackUSD).toBeCloseTo(317.3543223, 4);
-    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.3471, 3);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.3407, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(5);
     expect(breakdown.totalUSD).toBeCloseTo(312.3543223, 4);
   });
@@ -132,9 +133,10 @@ describe("Pasos intermedios del Excel", () => {
     expect(breakdown.baseAmountUSD).toBeCloseTo(317.44, 4);
     expect(breakdown.afterFxUSD).toBeCloseTo(323.7888, 4);
     expect(breakdown.afterCryptoUSD).toBeCloseTo(324.1125888, 4);
-    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.4823, 3);
+    expect(breakdown.cashbackBaseUSD).toBeCloseTo(317.44, 4);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.3488, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(breakdown.potentialCashbackUSD);
-    expect(breakdown.totalUSD).toBeCloseTo(317.6303370, 4);
+    expect(breakdown.totalUSD).toBeCloseTo(317.7637888, 4);
   });
 
   it("Binance Card (USDT): FX 2% y conversión general de 0.9%", () => {
@@ -147,9 +149,10 @@ describe("Pasos intermedios del Excel", () => {
     expect(breakdown.baseAmountUSD).toBeCloseTo(317.44, 4);
     expect(breakdown.afterFxUSD).toBeCloseTo(323.7888, 4);
     expect(breakdown.afterCryptoUSD).toBeCloseTo(326.7028992, 4);
-    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.5341, 3);
+    expect(breakdown.cashbackBaseUSD).toBeCloseTo(317.44, 4);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(6.3488, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(breakdown.potentialCashbackUSD);
-    expect(breakdown.totalUSD).toBeCloseTo(320.168841, 4);
+    expect(breakdown.totalUSD).toBeCloseTo(320.3540992, 4);
   });
 
   it("Bybit Card: FX 2% y 1.9% combinado (0.9% conversión + 1% FX padding)", () => {
@@ -175,9 +178,10 @@ describe("Pasos intermedios del Excel", () => {
     const { breakdown } = result;
     expect(breakdown.afterFxUSD).toBeCloseTo(326.5484036, 4);
     expect(breakdown.afterCryptoUSD).toBeCloseTo(326.5484036, 4);
-    expect(breakdown.potentialCashbackUSD).toBeCloseTo(3.2655, 3);
+    expect(breakdown.cashbackBaseUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(3.1704, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(breakdown.potentialCashbackUSD);
-    expect(breakdown.totalUSD).toBeCloseTo(323.2829195, 4);
+    expect(breakdown.totalUSD).toBeCloseTo(323.3780307, 4);
   });
 
   it("Bitget: FX 1%, crypto 0.9% y cashback 3% limitado a 6 USD", () => {
@@ -207,9 +211,55 @@ describe("Pasos intermedios del Excel", () => {
     expect(breakdown.otherFeeLines[0].rule.id).toBe("transaction-fee");
     expect(breakdown.otherFeesCostUSD).toBeCloseTo(3.1703729, 3);
     expect(breakdown.totalBeforeCashbackUSD).toBeCloseTo(320.2076579, 4);
-    expect(breakdown.potentialCashbackUSD).toBeCloseTo(12.8083, 3);
+    expect(breakdown.cashbackBaseUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(12.6815, 3);
     expect(breakdown.effectiveCashbackUSD).toBe(breakdown.potentialCashbackUSD);
-    expect(breakdown.totalUSD).toBeCloseTo(307.3993516, 4);
+    expect(breakdown.totalUSD).toBeCloseTo(307.5261665, 4);
+  });
+
+  it("TakeCard: Visa sin FX fee, comisión por compra del 1% y sin cashback", () => {
+    const result = calculateOk(
+      methodById("takenos-card"),
+      EXCEL_AMOUNT_JPY,
+      EXCEL_EXCHANGE_RATES,
+    );
+    const { breakdown } = result;
+    expect(breakdown.afterFxUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.afterCryptoUSD).toBeCloseTo(317.0372850, 4);
+    expect(breakdown.otherFeeLines).toHaveLength(1);
+    expect(breakdown.otherFeeLines[0].rule.id).toBe("purchase-fee");
+    expect(breakdown.otherFeesCostUSD).toBeCloseTo(3.1703729, 3);
+    expect(breakdown.totalBeforeCashbackUSD).toBeCloseTo(320.2076579, 4);
+    expect(breakdown.effectiveCashbackUSD).toBe(0);
+    expect(breakdown.totalUSD).toBeCloseTo(320.2076579, 4);
+  });
+});
+
+describe("Base del cashback", () => {
+  it("purchaseAmount calcula sobre el monto de compra y amountAfterFees sobre el total", () => {
+    const usdtCard = calculateOk(
+      methodById("binance-card-usdt"),
+      EXCEL_AMOUNT_JPY,
+      EXCEL_EXCHANGE_RATES,
+    );
+    expect(usdtCard.breakdown.cashbackBaseUSD).toBeCloseTo(
+      usdtCard.breakdown.baseAmountUSD,
+      6,
+    );
+    expect(usdtCard.breakdown.cashbackBaseUSD).not.toBeCloseTo(
+      usdtCard.breakdown.totalBeforeCashbackUSD,
+      4,
+    );
+
+    const bitget = calculateOk(
+      methodById("bitget-card"),
+      EXCEL_AMOUNT_JPY,
+      EXCEL_EXCHANGE_RATES,
+    );
+    expect(bitget.breakdown.cashbackBaseUSD).toBeCloseTo(
+      bitget.breakdown.totalBeforeCashbackUSD,
+      6,
+    );
   });
 });
 
@@ -409,14 +459,23 @@ describe("Compras en dólares", () => {
       throw new Error("El escenario USD con USDT debe calcular correctamente.");
     }
     expect(roundTo(okx.breakdown.totalUSD, 4)).toBe(495.5);
-    expect(roundTo(mexc.breakdown.totalUSD, 4)).toBe(484.8);
-    expect(roundTo(card.breakdown.totalUSD, 4)).toBe(490.49);
-    expect(roundTo(usdtCard.breakdown.totalUSD, 4)).toBe(494.41);
+    expect(roundTo(mexc.breakdown.totalUSD, 4)).toBe(485);
+    expect(roundTo(card.breakdown.totalUSD, 4)).toBe(490.5);
+    expect(roundTo(usdtCard.breakdown.totalUSD, 4)).toBe(494.5);
+  });
+
+  it("TakeCard en dólares: 500 más el 1% de comisión son 505 sin cashback", () => {
+    const result = calculateMethod(methodById("takenos-card"), usdPurchase, {});
+    if (result.status !== "ok") {
+      throw new Error("El escenario USD debe calcular correctamente.");
+    }
+    expect(roundTo(result.breakdown.totalUSD, 4)).toBe(505);
+    expect(result.breakdown.effectiveCashbackUSD).toBe(0);
   });
 
   it("excluye PayPay y elige el menor costo en dólares", () => {
     const comparison = compareMethods(paymentMethods, usdPurchase, {});
-    expect(comparison.results).toHaveLength(6);
+    expect(comparison.results).toHaveLength(7);
     expect(comparison.results.map((result) => result.method.id)).not.toContain(
       "binance-paypay",
     );
@@ -447,7 +506,7 @@ describe("Cashback de Binance por monto de compra", () => {
     expect(result.breakdown.cashbackRate).toBe(0.015);
     expect(result.breakdown.cashbackTierLabel).toContain("Nivel 1");
     expect(result.breakdown.cashbackCapUSD).toBeNull();
-    expect(result.breakdown.totalUSD).toBeCloseTo(49.29925, 6);
+    expect(result.breakdown.totalUSD).toBeCloseTo(49.3, 6);
   });
 
   it("aplica el Nivel 2 entre 100 y menos de 1,000 USD", () => {
@@ -462,7 +521,7 @@ describe("Cashback de Binance por monto de compra", () => {
     expect(result.breakdown.cashbackRate).toBe(0.02);
     expect(result.breakdown.cashbackTierLabel).toContain("Nivel 2");
     expect(result.breakdown.cashbackCapUSD).toBeNull();
-    expect(result.breakdown.totalUSD).toBeCloseTo(490.49, 6);
+    expect(result.breakdown.totalUSD).toBeCloseTo(490.5, 6);
   });
 
   it("convierte el monto JPY antes de elegir el nivel", () => {
@@ -491,7 +550,7 @@ describe("Cashback de Binance por monto de compra", () => {
     expect(result.breakdown.cashbackRate).toBe(0.03);
     expect(result.breakdown.cashbackTierLabel).toContain("Nivel 3");
     expect(result.breakdown.cashbackCapUSD).toBe(100);
-    expect(result.breakdown.totalUSD).toBeCloseTo(970.97, 6);
+    expect(result.breakdown.totalUSD).toBeCloseTo(971, 6);
   });
 
   it("recorta el cashback del Nivel 3 al límite mensual", () => {
@@ -503,7 +562,7 @@ describe("Cashback de Binance por monto de compra", () => {
     if (result.status !== "ok") {
       throw new Error("El escenario debe calcular correctamente.");
     }
-    expect(result.breakdown.potentialCashbackUSD).toBeCloseTo(300.3, 6);
+    expect(result.breakdown.potentialCashbackUSD).toBeCloseTo(300, 6);
     expect(result.breakdown.effectiveCashbackUSD).toBe(100);
     expect(result.breakdown.totalUSD).toBeCloseTo(9_910, 6);
   });
@@ -599,6 +658,24 @@ describe("Comportamiento del motor", () => {
     expect(result.breakdown.cashbackCapUSD).toBeNull();
     expect(result.breakdown.effectiveCashbackUSD).toBe(
       result.breakdown.potentialCashbackUSD,
+    );
+  });
+
+  it("base purchaseAmount calcula el cashback sobre el monto de compra", () => {
+    const method = makeMethod({
+      fees: { fxFee: 0.02, cryptoFee: 0.001, otherFees: [] },
+      cashback: { rate: 0.02, cap: null, currency: "", base: "purchaseAmount" },
+    });
+    const result = calculateOk(method, 50_000, EXCEL_EXCHANGE_RATES);
+    const { breakdown } = result;
+    expect(breakdown.cashbackBaseUSD).toBeCloseTo(breakdown.baseAmountUSD, 6);
+    expect(breakdown.potentialCashbackUSD).toBeCloseTo(
+      breakdown.baseAmountUSD * 0.02,
+      6,
+    );
+    expect(breakdown.totalUSD).toBeCloseTo(
+      breakdown.totalBeforeCashbackUSD - breakdown.potentialCashbackUSD,
+      6,
     );
   });
 

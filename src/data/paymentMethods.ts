@@ -79,7 +79,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: 5,
       currency: "USDG",
       timing: "Aproximadamente 1 día después del pago",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "okx:pay", asset: "USDG" },
     requirements: [
@@ -93,6 +93,7 @@ const paymentMethods: PaymentMethod[] = [
       "La comisión de conversión de 0.1% corresponde al spread de conversión a tasa de mercado.",
       "Cashback del nivel no VIP: 2% con límite mensual de 5 USDG.",
       "Gasto mensual necesario para aprovechar todo el cashback: 250 USD.",
+      "El cashback se calcula sobre el monto de la compra en moneda local; el spread de conversión no forma parte de la base (OKX Card Cashback Program FAQ).",
     ],
     sources: [
       {
@@ -133,7 +134,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "USDC" },
     requirements: [
@@ -145,6 +146,7 @@ const paymentMethods: PaymentMethod[] = [
       "La conversión general de criptomonedas es de 0.9%; el 0.1% del escenario aplica al pagar con USDC en los países disponibles y Nueva Zelanda.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -177,7 +179,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "USDT" },
     requirements: [
@@ -189,6 +191,7 @@ const paymentMethods: PaymentMethod[] = [
       "La conversión con USDC cuesta 0.1%; con USDT se aplica la comisión general de 0.9%.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -220,7 +223,7 @@ const paymentMethods: PaymentMethod[] = [
       tiers: BINANCE_CASHBACK_TIERS,
       currency: "",
       timing: "Según las condiciones vigentes",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "binance:spot", asset: "U" },
     requirements: [
@@ -235,6 +238,7 @@ const paymentMethods: PaymentMethod[] = [
       "El escenario asume un pago 100% con U, por lo que las comisiones de la tarjeta quedan en 0%.",
       "Cashback por niveles: Nivel 1 (menos de 100 USD): 1.5%; Nivel 2 (100 a menos de 1,000 USD): 2%; Nivel 3 (1,000 USD o más): 3%.",
       "El Nivel 3 tiene un límite mensual equivalente a 100 USD; los niveles 1 y 2 no tienen límite.",
+      "El cashback se calcula sobre el monto de la compra convertido a USD: las comisiones de Binance no forman parte de la base (FAQ del cashback del Global Program).",
     ],
     sources: [
       {
@@ -311,7 +315,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: null,
       currency: "USD",
       timing: "Se abona al saldo de la tarjeta al comprar",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "io:card", asset: "USD" },
     requirements: [],
@@ -319,6 +323,7 @@ const paymentMethods: PaymentMethod[] = [
       "La comisión por conversión de moneda (3%) aplica cuando la transacción se realiza en una moneda distinta del sol peruano o del dólar americano.",
       "Cashback de 1% con límite ilimitado, disponible para nuestro perfil.",
       "El cashback se abona a la deuda de la tarjeta; el costo neto de la tabla de rutas lo descuenta.",
+      "El cashback se calcula sobre el monto de la compra; la comisión por cambio de moneda del tarifario no forma parte de la base.",
       "El seguro de desgravamen (0.3% sobre el saldo deudor promedio, máximo S/ 20 mensuales) aplica al saldo de la tarjeta y no forma parte del cálculo de la compra.",
       "Única tarjeta tradicional del comparador: no requiere convertir criptomonedas.",
     ],
@@ -406,7 +411,7 @@ const paymentMethods: PaymentMethod[] = [
       cap: 100,
       currency: "USDT",
       timing: "Durante el mes siguiente",
-      base: "amountAfterFees",
+      base: "purchaseAmount",
     },
     funding: { account: "mexc:wallet", asset: "USDT" },
     requirements: [
@@ -416,6 +421,7 @@ const paymentMethods: PaymentMethod[] = [
       "FX Fee 0% y conversión de criptomonedas 0% en el escenario del Excel.",
       "Niveles de cashback: Standard (M-Score 350 a 599): 4% con límite de 100 USDT; Premier (600 a 799): 6% con límite de 300 USDT; Elite (800 o más): 10% con límite de 800 USDT.",
       "Las transacciones menores a 1 USD tienen una comisión de 0.10 USD; no aplica en el escenario del Excel y no se incluye en el cálculo.",
+      "El cashback se calcula sobre el gasto del mes; el Transaction Fee del 1% no forma parte de la base (documentación de MEXC Card).",
       "La reputación de esta plataforma es mala. Se recomienda investigar más antes de utilizarla.",
     ],
     sources: [
@@ -426,6 +432,65 @@ const paymentMethods: PaymentMethod[] = [
       {
         label: "Cashback de MEXC Card",
         url: "https://www.mexc.com/learn/article/what-is-the-mexc-global-card-cashback-7-apr-fees-limits-and-how-to-apply/1#cashback-of-4-to-10-paid-in-usdt",
+      },
+    ],
+  },
+  {
+    id: "takenos-card",
+    name: "TakeCard (Takenos)",
+    provider: "Takenos",
+    network: "Visa",
+    exchangeRateKey: "visa",
+    supportedCurrencies: ["JPY", "USD"],
+    enabled: true,
+    fees: {
+      fxFee: 0,
+      cryptoFee: 0,
+      otherFees: [
+        {
+          id: "purchase-fee",
+          name: "Comisión por compra",
+          type: "percentage",
+          value: 0.01,
+          description:
+            "Comisión del 1% por compra con la TakeCard. No hay FX fee ni comisión de conversión a cripto: en pagos en USD la conversión es 1:1 y en otras monedas Visa aplica su tipo de cambio oficial.",
+        },
+      ],
+    },
+    cashback: {
+      rate: 0,
+      cap: null,
+      currency: "",
+      base: "amountAfterFees",
+    },
+    funding: { account: "takenos:wallet", asset: "USD" },
+    requirements: [
+      "Tener saldo en USD en Takenos (dólares digitales).",
+      "La TakeCard virtual cuesta 5 USD de activación por única vez; no forma parte del costo por compra.",
+    ],
+    observations: [
+      "Comisión por compra del 1% sobre el monto: una compra de 100 USD descuenta 101 USD según la documentación oficial.",
+      "Sin FX fee adicional: Visa convierte al tipo de cambio oficial vigente; en pagos en USD no hay ajuste de divisa.",
+      "Sin cashback según la documentación oficial de la tarjeta.",
+      "El saldo es USD digital unificado; Takenos no especifica si está respaldado en USDT o USDC.",
+      "La activación de la tarjeta virtual cuesta 5 USD por única vez y no se incluye en el cálculo por compra.",
+    ],
+    sources: [
+      {
+        label: "Comisiones de Takenos",
+        url: "https://takenos.com/blog/takenos-y-sus-comisiones-cu%C3%A1les-son-los-costos-y-comisiones-de-takenos",
+      },
+      {
+        label: "Costos y comisiones de la TakeCard",
+        url: "https://help.takenos.com/en/articles/9718086-cuales-son-los-costos-y-comisiones-de-la-takecard",
+      },
+      {
+        label: "Tipo de cambio con la TakeCard",
+        url: "https://help.takenos.com/en/articles/9718013-como-se-aplica-el-tipo-de-cambio-con-la-takecard",
+      },
+      {
+        label: "Recibir criptomonedas (USDT/USDC) en Takenos",
+        url: "https://help.takenos.com/en/articles/10706486-como-puedo-recibir-criptomonedas-usdt-o-usdc-en-takenos",
       },
     ],
   },

@@ -90,6 +90,33 @@ const fundingSources: FundingSource[] = [
       url: "https://www.okx.com/buy-crypto",
     },
   },
+  {
+    id: "takenos-pen",
+    platform: "takenos",
+    label: "Takenos (soles → USD)",
+    penPerUsdt: 3.52,
+    rateLabel: "Cambio (S/ por USD acreditado)",
+    fee: {
+      id: "takenos-pen-deposit-fee",
+      label: "Comisión de depósito",
+      type: "fixed",
+      value: 0,
+      currency: "USD",
+      mode: "charged_on_top",
+    },
+    to: "takenos:wallet",
+    enabled: true,
+    updatedAt: "2026-12-12",
+    notes: [
+      "Depósito en soles por CCI o por número de teléfono (Yape, Plin u otra billetera): conversión automática a USD digitales, sin comisión de depósito.",
+      "La tasa de 3.52 S/ por USD es la cotización vigente observada en la app (diciembre de 2026); ajústala con la que muestre Takenos al confirmar el depósito.",
+      "Es la ruta más simple, pero el costo se concentra en la tasa de conversión: compárala contra Binance P2P → Takenos.",
+    ],
+    source: {
+      label: "Takenos — recibir soles en Perú",
+      url: "https://help.takenos.com/en/articles/12768542-como-puedo-recibir-soles-en-peru",
+    },
+  },
 ];
 
 export default fundingSources;

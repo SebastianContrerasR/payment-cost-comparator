@@ -307,6 +307,30 @@ const fundingRoutes: FundingRoute[] = [
     ],
   },
   {
+    id: "okx-p2p-takenos",
+    label: "OKX P2P → Takenos",
+    sourceId: "okx-p2p",
+    asset: "USD",
+    steps: [
+      {
+        id: "okx-takenos-transfer",
+        kind: "transfer",
+        label: "OKX → Takenos",
+        from: "okx:exchange",
+        to: "takenos:wallet",
+        network: "auto",
+        notes: [
+          "Takenos no cobra por recibir USDT/USDC: el costo es el retiro de OKX en la red elegida.",
+          "El saldo se acredita como USD digitales; Takenos no especifica si el respaldo es USDT o USDC.",
+        ],
+      },
+    ],
+    enabled: true,
+    notes: [
+      "OKX no lista BEP20: entre las redes compatibles con Takenos, la automática elige hoy ERC20.",
+    ],
+  },
+  {
     id: "takenos-pen-takenos",
     label: "Takenos (soles → USD)",
     sourceId: "takenos-pen",

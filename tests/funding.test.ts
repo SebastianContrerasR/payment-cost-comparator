@@ -418,7 +418,7 @@ describe("Cashback", () => {
     );
   });
 
-  it("la ruta Binance → Takenos elige BEP20 y la de soles no suma comisión de depósito", () => {
+  it("las rutas cripto a Takenos eligen BEP20 desde Binance y ERC20 desde OKX; la de soles no suma comisión de depósito", () => {
     const crypto = calculateFunding({
       route: routeById("binance-p2p-takenos"),
       source: sourceById("binance-p2p"),
@@ -450,6 +450,23 @@ describe("Cashback", () => {
 
     expect(pen.result.steps).toHaveLength(0);
     expect(pen.result.initialPenRequired).toBeCloseTo(352, 4);
+
+    const okx = calculateFunding({
+      route: routeById("okx-p2p-takenos"),
+      source: sourceById("okx-p2p"),
+      targetAmount: 320.2077,
+      targetAsset: "USD",
+      penPerUsdt: 3.79,
+    });
+
+    if (okx.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${okx.reason}`);
+    }
+
+    const okxTransfer = okx.result.steps.find(
+      (step) => step.kind === "transfer",
+    );
+    expect(okxTransfer?.network).toBe("ERC20");
   });
 
   it("reparte los costos fijos entre las compras del depósito", () => {

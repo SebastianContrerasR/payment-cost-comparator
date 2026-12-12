@@ -245,6 +245,7 @@ export interface FundingStepResult {
   inputAmount: number;
   outputAmount: number;
   costAmount: number;
+  conversionRate?: number;
   asset: Asset;
   network: string | null;
   notes: string[];

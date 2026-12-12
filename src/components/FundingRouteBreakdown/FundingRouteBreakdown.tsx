@@ -35,7 +35,7 @@ function RouteChain({ calculation }: { calculation: OkFundingCalculation }) {
       {card ? (
         <>
           <BreakdownRow
-            label={result.sourceLabel}
+            label={`Tasa de la fuente (${result.sourceLabel})`}
             value={`${formatRate(result.penPerUsdt)} S/ por USD`}
             group="funding"
             variant="divider"
@@ -49,7 +49,7 @@ function RouteChain({ calculation }: { calculation: OkFundingCalculation }) {
       ) : (
         <>
           <BreakdownRow
-            label={`Compra P2P (${result.sourceLabel})`}
+            label={`Tasa de la fuente (${result.sourceLabel})`}
             value={`${formatRate(result.penPerUsdt)} S/ por USDT`}
             group="funding"
             variant="divider"
@@ -66,27 +66,42 @@ function RouteChain({ calculation }: { calculation: OkFundingCalculation }) {
               group="funding"
             />
           ) : null}
-          {result.steps.map((step) => (
-            <Fragment key={step.id}>
-              <BreakdownRow
-                label={`${step.label}${step.network ? ` · ${step.network}` : " · interna"}`}
-                value={`${formatUsd(step.inputAmount, 6)} → ${formatUsd(
-                  step.outputAmount,
-                  6,
-                )} ${step.asset}`}
-                group="funding"
-              />
-              {step.costAmount > 0 ? (
+          {result.steps.map((step) => {
+            const rate =
+              step.kind === "convert" ? step.conversionRate : undefined;
+            return (
+              <Fragment key={step.id}>
                 <BreakdownRow
-                  label={`Comisión de ${
-                    step.kind === "convert" ? "conversión" : "red"
-                  }`}
-                  value={`−${formatUsd(step.costAmount, 6)} ${step.asset}`}
+                  label={`${step.label}${step.network ? ` · ${step.network}` : " · interna"}`}
+                  value={`${formatUsd(step.inputAmount, 6)} → ${formatUsd(
+                    step.outputAmount,
+                    6,
+                  )} ${step.asset}`}
                   group="funding"
                 />
-              ) : null}
-            </Fragment>
-          ))}
+                {rate !== undefined && Math.abs(rate - 1) > 1e-9 ? (
+                  <BreakdownRow
+                    label={`Conversión ${step.label}`}
+                    value={
+                      rate < 1
+                        ? `× ${formatRate(rate)} (−${formatPercent(1 - rate, 2)})`
+                        : `× ${formatRate(rate)}`
+                    }
+                    group="funding"
+                  />
+                ) : null}
+                {step.costAmount > 0 ? (
+                  <BreakdownRow
+                    label={`Comisión de ${
+                      step.kind === "convert" ? "conversión" : "red"
+                    }`}
+                    value={`−${formatUsd(step.costAmount, 6)} ${step.asset}`}
+                    group="funding"
+                  />
+                ) : null}
+              </Fragment>
+            );
+          })}
           <BreakdownRow
             label="Llega al destino"
             value={`${formatUsd(result.finalAmountReceived, 6)} ${result.targetAsset}`}

@@ -420,7 +420,7 @@ export function useFunding(results: CalculationResult[]): FundingModel {
             { methodId: method.methodId, methodName: method.methodName },
             method.cashbackAmount,
             method.cashbackAsset,
-            null,
+            result.effectivePenPerUnit,
           );
         }
       }
@@ -447,7 +447,8 @@ export function useFunding(results: CalculationResult[]): FundingModel {
       if (!view.best) {
         continue;
       }
-      const score = view.best.penPerPurchase;
+      const score =
+        view.best.netEconomicCostPen ?? view.best.penPerPurchase;
       if (!Number.isFinite(score)) {
         continue;
       }

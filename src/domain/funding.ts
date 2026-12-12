@@ -377,6 +377,7 @@ export function calculateFunding(input: FundingInput): FundingCalculation {
       inputAmount: roundUp(before, 6),
       outputAmount: required,
       costAmount: before - afterRate,
+      conversionRate: rate,
       asset: step.toAsset ?? "USDT",
       network: null,
       notes: step.notes ?? [],

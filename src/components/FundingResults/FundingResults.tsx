@@ -18,26 +18,21 @@ interface FundingResultsProps {
   model: FundingModel;
 }
 
-function netPenOf(view: FundingMethodView): number | null {
-  return view.best
-    ? view.best.penPerPurchase -
-        view.best.cashbackAmount * view.best.effectivePenPerUnit
-    : null;
-}
-
 function MethodRow({
   view,
   isWinner,
-  isLowestNet,
+  cashbackInfoOpen,
+  onToggleCashbackInfo,
   onOpenBreakdown,
 }: {
   view: FundingMethodView;
   isWinner: boolean;
-  isLowestNet: boolean;
+  cashbackInfoOpen: boolean;
+  onToggleCashbackInfo: () => void;
   onOpenBreakdown?: () => void;
 }) {
   const { best } = view;
-  const netPen = netPenOf(view);
+  const netPen = best?.netEconomicCostPen ?? null;
   const isCreditCard = view.isCreditCard;
   return (
     <div
@@ -45,15 +40,16 @@ function MethodRow({
         isWinner ? " funding-table-row--best" : ""
       }${isCreditCard ? " funding-table-row--credit" : ""}`}
       role="row"
-      aria-label={isWinner ? `${view.methodName}, más barato` : undefined}
+      aria-label={
+        isWinner ? `${view.methodName}, menor costo neto` : undefined
+      }
     >
       <span role="cell" data-label="Destino">
         <span className="funding-name">{view.methodName}</span>
-        {isWinner ? <span className="chip chip-cheap">Más barato</span> : null}
+        {isWinner ? (
+          <span className="chip chip-cheap">Menor costo neto</span>
+        ) : null}
         <span className="cell-sub">{view.platformLabel}</span>
-      </span>
-      <span role="cell" data-label="Saldo requerido">
-        {formatUsd(view.targetAmount, 2)} {view.targetAsset}
       </span>
       <span role="cell" data-label="Ruta elegida">
         {best ? best.routeLabel : "Sin ruta de fondeo disponible"}
@@ -72,13 +68,36 @@ function MethodRow({
         {best?.transferNetwork ?? (best ? "Sin transferencia" : "—")}
       </span>
       <span role="cell" data-label="Desembolso">
-        {best ? formatPen(best.penPerPurchase) : "—"}
+        {best ? (
+          <>
+            {formatPen(best.penPerPurchase)}
+            <span className="cell-sub">
+              {`~ ${formatUsd(best.penPerPurchase / best.effectivePenPerUnit, 2)} ${view.targetAsset}`}
+            </span>
+          </>
+        ) : (
+          "—"
+        )}
       </span>
       <span role="cell" data-label="Cashback">
         {best ? (
           <>
-            {formatUsd(best.cashbackAmount, 2)} {best.cashbackAsset}
             {view.cashbackTiming ? (
+              <button
+                type="button"
+                className="funding-cashback-btn"
+                aria-expanded={cashbackInfoOpen}
+                aria-label={`Ver cuándo llega el cashback de ${view.methodName}`}
+                onClick={onToggleCashbackInfo}
+              >
+                {formatUsd(best.cashbackAmount, 2)} {best.cashbackAsset}
+              </button>
+            ) : (
+              <>
+                {formatUsd(best.cashbackAmount, 2)} {best.cashbackAsset}
+              </>
+            )}
+            {cashbackInfoOpen && view.cashbackTiming ? (
               <span className="cell-sub">{view.cashbackTiming}</span>
             ) : null}
           </>
@@ -87,12 +106,19 @@ function MethodRow({
         )}
       </span>
       <span role="cell" data-label="Costo neto">
-        {netPen === null ? (
+        {netPen === null || !best ? (
           "—"
-        ) : isLowestNet ? (
-          <strong className="funding-net-lowest">{formatPen(netPen)}</strong>
         ) : (
-          formatPen(netPen)
+          <>
+            {isWinner ? (
+              <strong className="funding-net-lowest">{formatPen(netPen)}</strong>
+            ) : (
+              formatPen(netPen)
+            )}
+            <span className="cell-sub">
+              {`~ ${formatUsd(netPen / best.effectivePenPerUnit, 2)} ${view.targetAsset}`}
+            </span>
+          </>
         )}
       </span>
       <span role="cell" data-label="Tipo de cambio efectivo">
@@ -221,28 +247,119 @@ function OptionItem({
   );
 }
 
+type FundingSortKey =
+  | "name"
+  | "routeLabel"
+  | "network"
+  | "penPerPurchase"
+  | "cashbackAmount"
+  | "netCostPen"
+  | "effectiveRate";
+
+interface FundingSortState {
+  key: FundingSortKey;
+  direction: "asc" | "desc";
+}
+
+const FUNDING_COLUMNS: Array<{ key: FundingSortKey; label: string }> = [
+  { key: "name", label: "Destino" },
+  { key: "routeLabel", label: "Ruta elegida" },
+  { key: "network", label: "Red" },
+  { key: "penPerPurchase", label: "Desembolso" },
+  { key: "cashbackAmount", label: "Cashback" },
+  { key: "netCostPen", label: "Costo neto" },
+];
+
+function fundingSortValue(
+  view: FundingMethodView,
+  key: FundingSortKey,
+): string | number | null {
+  const { best } = view;
+  switch (key) {
+    case "name":
+      return view.methodName;
+    case "routeLabel":
+      return best?.routeLabel ?? null;
+    case "network":
+      return best?.transferNetwork ?? null;
+    case "penPerPurchase":
+      return best?.penPerPurchase ?? null;
+    case "cashbackAmount":
+      return best?.cashbackAmount ?? null;
+    case "netCostPen":
+      return best?.netEconomicCostPen ?? null;
+    case "effectiveRate":
+      return best?.effectivePenPerUnit ?? null;
+  }
+}
+
+function compareFundingViews(
+  a: FundingMethodView,
+  b: FundingMethodView,
+  sort: FundingSortState,
+): number {
+  const aValue = fundingSortValue(a, sort.key);
+  const bValue = fundingSortValue(b, sort.key);
+  if (aValue === null && bValue === null) {
+    return 0;
+  }
+  if (aValue === null) {
+    return 1;
+  }
+  if (bValue === null) {
+    return -1;
+  }
+  const compared =
+    typeof aValue === "string"
+      ? aValue.localeCompare(String(bValue))
+      : Number(aValue) - Number(bValue);
+  return sort.direction === "asc" ? compared : -compared;
+}
+
 export function FundingResults({ model }: FundingResultsProps) {
+  const [cashbackInfoMethodId, setCashbackInfoMethodId] = useState<
+    string | null
+  >(null);
   const [routeBreakdown, setRouteBreakdown] = useState<{
     methodName: string;
     routeLabel: string;
     calculation: FundingCalculation;
   } | null>(null);
+  const [sort, setSort] = useState<FundingSortState>({
+    key: "netCostPen",
+    direction: "asc",
+  });
+
+  const handleSort = (key: FundingSortKey) => {
+    setSort((previous) =>
+      previous.key === key
+        ? {
+            key,
+            direction: previous.direction === "asc" ? "desc" : "asc",
+          }
+        : { key, direction: "asc" },
+    );
+  };
+
+  const renderSortIndicator = (key: FundingSortKey) => {
+    const active = sort.key === key;
+    return (
+      <span
+        className={`sort-indicator${active ? " is-active" : ""}`}
+        aria-hidden="true"
+      >
+        {active ? (sort.direction === "asc" ? "▲" : "▼") : "⇅"}
+      </span>
+    );
+  };
 
   const winner =
     model.methodViews.find(
       (view) => view.methodId === model.winnerMethodId && view.best !== null,
     ) ?? null;
-  const orderedViews = [...model.methodViews].sort(
-    (a, b) =>
-      Number(a.targetAsset === "USD") - Number(b.targetAsset === "USD"),
+  const orderedViews = [...model.methodViews].sort((a, b) =>
+    compareFundingViews(a, b, sort),
   );
-  const lowestNetPen = orderedViews.reduce<number | null>((lowest, view) => {
-    const netPen = netPenOf(view);
-    if (netPen === null) {
-      return lowest;
-    }
-    return lowest === null || netPen < lowest ? netPen : lowest;
-  }, null);
 
   return (
     <section
@@ -261,15 +378,20 @@ export function FundingResults({ model }: FundingResultsProps) {
 
       {winner && winner.best ? (
         <p className="funding-winner">
-          <strong>Más barato:</strong> {winner.methodName} ·{" "}
-          {formatPen(winner.best.penPerPurchase)} por compra
-          .
+          <strong>Menor costo neto:</strong> {winner.methodName} ·{" "}
+          {formatPen(
+            winner.best.netEconomicCostPen ?? winner.best.penPerPurchase,
+          )}{" "}
+          por compra.
         </p>
       ) : null}
       <p className="field-hint">
         Cada fila muestra su ruta más barata. El desplegable de una fila lista
         los planes B de esa misma fila: otras fuentes y otras redes, con su
-        costo y el motivo por el que se descartaron.
+        costo y el motivo por el que se descartaron. El tipo de cambio
+        efectivo de cada fila es el de su ruta elegida (tasa de la fuente más
+        comisiones y red, por unidad del activo destino: USDT, USDC y USD se
+        tratan a la par, salvo USDT→USDG con su tasa de conversión).
       </p>
       <div className="funding-legend" aria-label="Leyenda de colores de la tabla">
         <span className="funding-legend-item">
@@ -277,7 +399,7 @@ export function FundingResults({ model }: FundingResultsProps) {
             className="funding-legend-dot funding-legend-dot--best"
             aria-hidden="true"
           />
-          Más barato por compra
+          Menor costo neto por compra
         </span>
         <span className="funding-legend-item">
           <span
@@ -293,14 +415,50 @@ export function FundingResults({ model }: FundingResultsProps) {
         aria-label="Mejor ruta de fondeo por método de pago"
       >
         <div className="funding-table-head" role="row">
-          <span role="columnheader">Destino</span>
-          <span role="columnheader">Saldo requerido</span>
-          <span role="columnheader">Ruta elegida</span>
-          <span role="columnheader">Red</span>
-          <span role="columnheader">Desembolso</span>
-          <span role="columnheader">Cashback</span>
-          <span role="columnheader">Costo neto</span>
-          <span role="columnheader">Tipo de cambio efectivo</span>
+          {FUNDING_COLUMNS.map((column) => (
+            <span
+              key={column.key}
+              role="columnheader"
+              aria-sort={
+                sort.key === column.key
+                  ? sort.direction === "asc"
+                    ? "ascending"
+                    : "descending"
+                  : undefined
+              }
+            >
+              <button
+                type="button"
+                className="funding-th-sort"
+                onClick={() => handleSort(column.key)}
+              >
+                <span>{column.label}</span>
+                {renderSortIndicator(column.key)}
+              </button>
+            </span>
+          ))}
+          <span
+            role="columnheader"
+            aria-sort={
+              sort.key === "effectiveRate"
+                ? sort.direction === "asc"
+                  ? "ascending"
+                  : "descending"
+                : undefined
+            }
+            title="PEN pagado por cada unidad del activo destino; incluye la comisión de la orden, la red y la conversión de la ruta elegida. Menor es mejor."
+            aria-label="Tipo de cambio efectivo: PEN pagado por cada unidad del activo destino; incluye la comisión de la orden, la red y la conversión de la ruta elegida. Menor es mejor."
+          >
+            <button
+              type="button"
+              className="funding-th-sort"
+              onClick={() => handleSort("effectiveRate")}
+            >
+              <span>Tipo de cambio efectivo</span>
+              {renderSortIndicator("effectiveRate")}
+            </button>
+            <span className="funding-head-hint">menor es mejor</span>
+          </span>
         </div>
 
         {orderedViews.map((view) => {
@@ -324,10 +482,11 @@ export function FundingResults({ model }: FundingResultsProps) {
             <MethodRow
               view={view}
               isWinner={view.methodId === model.winnerMethodId}
-              isLowestNet={
-                lowestNetPen !== null &&
-                netPenOf(view) !== null &&
-                Math.abs((netPenOf(view) ?? 0) - lowestNetPen) < 0.005
+              cashbackInfoOpen={cashbackInfoMethodId === view.methodId}
+              onToggleCashbackInfo={() =>
+                setCashbackInfoMethodId((current) =>
+                  current === view.methodId ? null : view.methodId,
+                )
               }
               onOpenBreakdown={openBreakdown}
             />

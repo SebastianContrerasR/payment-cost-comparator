@@ -70,13 +70,13 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain('theme-option is-active');
   });
 
-  it("elige al ganador por desembolso en soles con el escenario por defecto", () => {
-    expect(html).toContain("menor desembolso");
-    expect(html).toContain("Binance PayPay");
-    expect(html).toContain("S/ 1,198.63");
+  it("elige al ganador por costo neto en soles con el escenario por defecto", () => {
+    expect(html).toContain("menor costo neto es");
+    expect(html).toContain("TakeCard (Takenos)");
+    expect(html).toContain("S/ 1,127.14");
     expect(html).toContain("$307.5262");
 
-    expect(html).toContain("Más barato");
+    expect(html).toContain("Menor costo neto");
     expect(html).toContain("row-cheapest");
   });
 
@@ -118,12 +118,27 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("Mejor ruta de fondeo");
     expect(html).toContain("Desembolso");
     expect(html).toContain("funding-table-row--best");
-    expect(html).toContain("Más barato:");
+    expect(html).toContain("Comparación de métodos de pago");
+    expect(html).toContain("Menor costo neto:</strong>");
     expect(html).toContain("Rutas alternativas y redes · OKX Card");
     expect(html).toContain("planes B de esa misma fila");
     expect(html).toContain("Ver desglose");
     expect(html).toContain("Conversiones de activo");
     expect(html).toContain("Tipo de cambio efectivo");
+    expect(html).toContain('aria-sort="ascending"');
+    const fundingSegment = html.slice(
+      html.indexOf('aria-label="Mejor ruta de fondeo por método de pago"'),
+    );
+    expect(fundingSegment.indexOf("TakeCard (Takenos)")).toBeLessThan(
+      fundingSegment.indexOf("MEXC Card"),
+    );
+    expect(fundingSegment.indexOf("MEXC Card")).toBeLessThan(
+      fundingSegment.indexOf(">IO<"),
+    );
+    expect(html).toContain("menor es mejor");
+    expect(html).toContain(
+      'title="PEN pagado por cada unidad del activo destino; incluye la comisión de la orden, la red y la conversión de la ruta elegida. Menor es mejor."',
+    );
     expect(html).toContain("USDG por USDT");
     expect(html).toContain("USDC por USDT");
     expect(html).not.toContain(
@@ -137,10 +152,17 @@ describe("App (renderizado inicial)", () => {
       "La ruta entrega USDC pero el método requiere USDT",
     );
     expect(html).toContain("Pago de tarjeta IO");
+    expect(html).toContain("~ $307.53 USD");
+    expect(html).toContain(
+      'aria-label="Ver cuándo llega el cashback de OKX Card"',
+    );
+    expect(html).not.toContain(
+      "Cuando el pago se procesa, aproximadamente 1 día después de la autorización",
+    );
     expect(html).toContain("funding-table-row--credit");
     expect((html.match(/funding-table-row--credit/g) ?? []).length).toBe(1);
     expect(html).toContain("Leyenda de colores de la tabla");
-    expect(html).toContain("Más barato por compra");
+    expect(html).toContain("Menor costo neto");
     expect(html).toContain("Tarjeta de crédito");
     expect(html).toContain("Costo neto");
     expect(html).toContain("funding-net-lowest");
@@ -155,12 +177,12 @@ describe("App (renderizado inicial)", () => {
     expect(html).not.toContain("cuánto debería costar 1 USDT sin");
     expect(html).toContain("no lista BEP20");
     expect(html.indexOf("Fuentes de adquisición")).toBeLessThan(
-      html.indexOf("El método con menor desembolso es"),
+      html.indexOf("El método con menor costo neto es"),
     );
     expect(
       html.indexOf('aria-label="Mejor ruta de fondeo por método de pago"'),
     ).toBeGreaterThan(
-      html.indexOf("El método con menor desembolso es"),
+      html.indexOf("El método con menor costo neto es"),
     );
     expect(
       html.indexOf('aria-label="Mejor ruta de fondeo por método de pago"'),
@@ -259,6 +281,35 @@ describe("FundingRouteBreakdown (render SSR)", () => {
     expect(routeHtml).toContain("Llega al destino");
     expect(routeHtml).toContain("Saldo requerido por compra");
     expect(routeHtml).toContain("100.000000 USDT");
+  });
+
+  it("muestra la tasa y el porcentaje perdido en una conversión con descuento", () => {
+    const okxRoute = fundingRoutes.find(
+      (candidate) => candidate.id === "okx-p2p-okx-pay",
+    );
+    const okxSource = fundingSources.find(
+      (candidate) => candidate.id === okxRoute?.sourceId,
+    );
+    if (!okxRoute || !okxSource) {
+      throw new Error("La ruta okx-p2p-okx-pay y su fuente deben existir.");
+    }
+    const okxCalculation = calculateFunding({
+      route: okxRoute,
+      source: okxSource,
+      targetAmount: 100,
+      targetAsset: "USDG",
+      penPerUsdt: 3.79,
+    });
+    const okxHtml = renderToString(
+      <FundingRouteBreakdown
+        methodName="OKX Card"
+        routeLabel={okxRoute.label}
+        calculation={okxCalculation}
+        onClose={() => {}}
+      />,
+    );
+    expect(okxHtml).toContain("Conversión USDT → USDG");
+    expect(okxHtml).toContain("× 0.98964798 (−1.04%)");
   });
 });
 

@@ -296,6 +296,10 @@ code {
   }
 }
 
+.table-heading {
+  min-width: 0;
+}
+
 .app-header h1 {
   font-size: clamp(24px, 3.4vw, 32px);
   letter-spacing: -0.5px;
@@ -1940,7 +1944,7 @@ code {
 .funding-table-head,
 .funding-table-row {
   display: grid;
-  grid-template-columns: minmax(140px, 1.2fr) minmax(120px, 1fr) minmax(150px, 1.3fr) minmax(80px, 0.7fr) minmax(100px, 0.9fr) minmax(100px, 0.9fr) minmax(100px, 0.9fr) minmax(130px, 1fr);
+  grid-template-columns: minmax(140px, 1.2fr) minmax(150px, 1.3fr) minmax(80px, 0.7fr) minmax(100px, 0.9fr) minmax(100px, 0.9fr) minmax(100px, 0.9fr) minmax(130px, 1fr);
   gap: 10px;
   align-items: start;
   padding: 9px 12px;
@@ -1954,6 +1958,41 @@ code {
   letter-spacing: 0.4px;
   text-transform: uppercase;
   color: var(--group-funding-text);
+}
+
+.funding-head-hint {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+.funding-th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.funding-th-sort:hover {
+  color: var(--accent);
+}
+
+.funding-th-sort:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .funding-method {
@@ -2286,6 +2325,27 @@ code {
   background: var(--credit-bg);
   border-color: var(--credit-accent);
   box-shadow: inset 3px 0 0 var(--credit-accent);
+}
+
+.funding-cashback-btn {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 3px;
+}
+
+.funding-cashback-btn:hover {
+  color: var(--accent);
+}
+
+.funding-cashback-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 .funding-alternatives {

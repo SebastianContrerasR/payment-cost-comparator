@@ -21,12 +21,14 @@ interface FundingResultsProps {
 function MethodRow({
   view,
   isWinner,
+  isDisbursementLeader,
   cashbackInfoOpen,
   onToggleCashbackInfo,
   onOpenBreakdown,
 }: {
   view: FundingMethodView;
   isWinner: boolean;
+  isDisbursementLeader: boolean;
   cashbackInfoOpen: boolean;
   onToggleCashbackInfo: () => void;
   onOpenBreakdown?: () => void;
@@ -38,7 +40,9 @@ function MethodRow({
     <div
       className={`funding-table-row${
         isWinner ? " funding-table-row--best" : ""
-      }${isCreditCard ? " funding-table-row--credit" : ""}`}
+      }${isDisbursementLeader ? " funding-table-row--disbursement" : ""}${
+        isCreditCard ? " funding-table-row--credit" : ""
+      }`}
       role="row"
       aria-label={
         isWinner ? `${view.methodName}, menor costo neto` : undefined
@@ -48,6 +52,9 @@ function MethodRow({
         <span className="funding-name">{view.methodName}</span>
         {isWinner ? (
           <span className="chip chip-cheap">Menor costo neto</span>
+        ) : null}
+        {isDisbursementLeader ? (
+          <span className="chip chip-disbursement">Menor desembolso</span>
         ) : null}
         <span className="cell-sub">{view.platformLabel}</span>
       </span>
@@ -70,7 +77,13 @@ function MethodRow({
       <span role="cell" data-label="Desembolso">
         {best ? (
           <>
-            {formatPen(best.penPerPurchase)}
+            {isDisbursementLeader ? (
+              <strong className="funding-disbursement-lowest">
+                {formatPen(best.penPerPurchase)}
+              </strong>
+            ) : (
+              formatPen(best.penPerPurchase)
+            )}
             <span className="cell-sub">
               {`~ ${formatUsd(best.penPerPurchase / best.effectivePenPerUnit, 2)} ${view.targetAsset}`}
             </span>
@@ -111,7 +124,7 @@ function MethodRow({
         ) : (
           <>
             {isWinner ? (
-              <strong className="funding-net-lowest">{formatPen(netPen)}</strong>
+              <strong className="funding-net-winner">{formatPen(netPen)}</strong>
             ) : (
               formatPen(netPen)
             )}
@@ -353,10 +366,6 @@ export function FundingResults({ model }: FundingResultsProps) {
     );
   };
 
-  const winner =
-    model.methodViews.find(
-      (view) => view.methodId === model.winnerMethodId && view.best !== null,
-    ) ?? null;
   const orderedViews = [...model.methodViews].sort((a, b) =>
     compareFundingViews(a, b, sort),
   );
@@ -376,15 +385,6 @@ export function FundingResults({ model }: FundingResultsProps) {
         </p>
       </div>
 
-      {winner && winner.best ? (
-        <p className="funding-winner">
-          <strong>Menor costo neto:</strong> {winner.methodName} ·{" "}
-          {formatPen(
-            winner.best.netEconomicCostPen ?? winner.best.penPerPurchase,
-          )}{" "}
-          por compra.
-        </p>
-      ) : null}
       <p className="field-hint">
         Cada fila muestra su ruta más barata. El desplegable de una fila lista
         los planes B de esa misma fila: otras fuentes y otras redes, con su
@@ -408,6 +408,44 @@ export function FundingResults({ model }: FundingResultsProps) {
           />
           Tarjeta de crédito
         </span>
+        <span className="funding-legend-item">
+          <span
+            className="funding-legend-dot funding-legend-dot--disbursement"
+            aria-hidden="true"
+          />
+          Menor desembolso
+        </span>
+      </div>
+      <div className="funding-mobile-sort">
+        <span className="funding-mobile-sort-label">Ordenar por</span>
+        <div
+          className="funding-sort-toggle"
+          role="group"
+          aria-label="Ordenar la tabla de fondeo"
+        >
+          <button
+            type="button"
+            className={`funding-sort-option${
+              sort.key === "netCostPen" ? " is-active" : ""
+            }`}
+            aria-pressed={sort.key === "netCostPen"}
+            onClick={() => setSort({ key: "netCostPen", direction: "asc" })}
+          >
+            Costo neto
+          </button>
+          <button
+            type="button"
+            className={`funding-sort-option${
+              sort.key === "penPerPurchase" ? " is-active" : ""
+            }`}
+            aria-pressed={sort.key === "penPerPurchase"}
+            onClick={() =>
+              setSort({ key: "penPerPurchase", direction: "asc" })
+            }
+          >
+            Desembolso
+          </button>
+        </div>
       </div>
       <div
         className="funding-table"
@@ -482,6 +520,9 @@ export function FundingResults({ model }: FundingResultsProps) {
             <MethodRow
               view={view}
               isWinner={view.methodId === model.winnerMethodId}
+              isDisbursementLeader={
+                view.methodId === model.lowestDisbursementMethodId
+              }
               cashbackInfoOpen={cashbackInfoMethodId === view.methodId}
               onToggleCashbackInfo={() =>
                 setCashbackInfoMethodId((current) =>

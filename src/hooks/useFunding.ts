@@ -77,6 +77,7 @@ export interface FundingModel {
   methodViews: FundingMethodView[];
   conversionViews: FundingConversionView[];
   winnerMethodId: string | null;
+  lowestDisbursementMethodId: string | null;
   byMethodId: Record<string, FundingSummary>;
   methodsWithoutRoute: string[];
   setSourceRate: (sourceId: string, value: number | null) => void;
@@ -232,6 +233,7 @@ export function useFunding(
         targetAmount: number;
         cashbackAmount: number;
         cashbackAsset: string;
+        cashbackDiscountInNet: boolean;
         cashbackTiming: string;
       }
     >();
@@ -250,6 +252,8 @@ export function useFunding(
         targetAmount: result.breakdown.totalBeforeCashbackUSD,
         cashbackAmount: result.breakdown.effectiveCashbackUSD,
         cashbackAsset: result.method.cashback.currency || "USD",
+        cashbackDiscountInNet:
+          result.method.cashback.discountInNetCost !== false,
         cashbackTiming: result.method.cashback.timing ?? "",
       });
     }
@@ -445,6 +449,7 @@ export function useFunding(
             method.cashbackAmount,
             method.cashbackAsset,
             result.effectivePenPerUnit,
+            method.cashbackDiscountInNet,
           );
         }
       }
@@ -481,6 +486,19 @@ export function useFunding(
       }
     }
     return winner ? winner.methodId : null;
+  }, [methodViews]);
+
+  const lowestDisbursementMethodId = useMemo(() => {
+    let leader: { methodId: string; score: number } | null = null;
+    for (const view of methodViews) {
+      if (!view.best || !Number.isFinite(view.best.penPerPurchase)) {
+        continue;
+      }
+      if (!leader || view.best.penPerPurchase < leader.score) {
+        leader = { methodId: view.methodId, score: view.best.penPerPurchase };
+      }
+    }
+    return leader ? leader.methodId : null;
   }, [methodViews]);
 
   const byMethodId = useMemo(() => {
@@ -584,6 +602,7 @@ export function useFunding(
     methodViews,
     conversionViews,
     winnerMethodId,
+    lowestDisbursementMethodId,
     byMethodId,
     methodsWithoutRoute,
     setSourceRate,

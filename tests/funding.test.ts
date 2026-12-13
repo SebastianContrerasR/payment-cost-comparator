@@ -486,6 +486,33 @@ describe("Cashback", () => {
     expect(ligopayTransfer?.network).toBe("ERC20");
   });
 
+  it("sin descuento en neto el costo neto iguala al desembolso y el cashback queda visible", () => {
+    const calculation = calculateFunding({
+      route: routeById("binance-p2p-mexc"),
+      source: sourceById("binance-p2p"),
+      targetAmount: 307.5262,
+      targetAsset: "USDT",
+      penPerUsdt: 3.78,
+    });
+
+    if (calculation.status !== "ok") {
+      throw new Error(`El cálculo devolvió error: ${calculation.reason}`);
+    }
+
+    const summary = applyCashback(
+      calculation.result,
+      { methodId: "io", methodName: "IO" },
+      3.17,
+      "USD",
+      3.75,
+      false,
+    );
+
+    expect(summary.cashbackAmount).toBe(3.17);
+    expect(summary.cashbackValuePen).toBeCloseTo(11.8875, 4);
+    expect(summary.netEconomicCostPen).toBeCloseTo(summary.penPerPurchase, 4);
+  });
+
   it("reparte los costos fijos entre las compras del depósito", () => {
     const base = {
       route: routeById("binance-p2p-mexc"),

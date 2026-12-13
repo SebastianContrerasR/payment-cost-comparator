@@ -316,6 +316,7 @@ const paymentMethods: PaymentMethod[] = [
       rate: 0.01,
       cap: null,
       currency: "USD",
+      discountInNetCost: false,
       timing: "Cuando el pago se procesa; solo sirve para pagar la deuda en PEN",
       base: "purchaseAmount",
     },
@@ -324,7 +325,7 @@ const paymentMethods: PaymentMethod[] = [
     observations: [
       "La comisión por conversión de moneda (3%) aplica cuando la transacción se realiza en una moneda distinta del sol peruano o del dólar americano.",
       "Cashback de 1% con límite ilimitado, disponible para nuestro perfil.",
-      "El cashback se abona a la deuda de la tarjeta; el costo neto de la tabla de rutas lo descuenta.",
+      "El cashback se abona en soles a la tarjeta: no reduce la deuda en USD de la compra, por lo que no se descuenta del costo neto (sí se muestra como monto ganado).",
       "El cashback se calcula sobre el monto de la compra; la comisión por cambio de moneda del tarifario no forma parte de la base.",
       "El seguro de desgravamen (0.3% sobre el saldo deudor promedio, máximo S/ 20 mensuales) aplica al saldo de la tarjeta y no forma parte del cálculo de la compra.",
       "Única tarjeta tradicional del comparador: no requiere convertir criptomonedas.",

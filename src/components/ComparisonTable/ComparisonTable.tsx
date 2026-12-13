@@ -166,6 +166,7 @@ interface ComparisonTableProps {
   purchaseCurrency: PurchaseCurrency;
   results: CalculationResult[];
   cheapestId: string | null;
+  lowestDisbursementId?: string | null;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onOpenBreakdown: (id: string) => void;
@@ -303,6 +304,7 @@ export function ComparisonTable({
   purchaseCurrency,
   results,
   cheapestId,
+  lowestDisbursementId,
   selectedId,
   onSelect,
   onOpenBreakdown,
@@ -364,6 +366,9 @@ export function ComparisonTable({
             </div>
             {cheapestId === method.id ? (
               <span className="chip chip-cheap">Menor costo neto</span>
+            ) : null}
+            {lowestDisbursementId === method.id ? (
+              <span className="chip chip-disbursement">Menor desembolso</span>
             ) : null}
             <span className="cell-sub">{method.provider}</span>
           </div>
@@ -437,7 +442,13 @@ export function ComparisonTable({
         );
       case "initialPen":
         return summary ? (
-          formatPen(summary.penPerPurchase)
+          lowestDisbursementId === method.id ? (
+            <strong className="funding-disbursement-lowest">
+              {formatPen(summary.penPerPurchase)}
+            </strong>
+          ) : (
+            formatPen(summary.penPerPurchase)
+          )
         ) : (
           <span className="cell-muted">—</span>
         );

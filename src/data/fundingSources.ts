@@ -45,7 +45,7 @@ const fundingSources: FundingSource[] = [
     updatedAt: "2026-11-10",
     notes: [
       "La tarjeta se paga en soles desde tu cuenta: no hay compra de cripto ni red de transferencia.",
-      "El saldo requerido es el total con comisiones de la tabla principal; el cashback del 1% se descuenta en el costo neto.",
+      "El saldo requerido es el total con comisiones de la tabla principal; el cashback del 1% se abona en PEN y no se descuenta del costo neto.",
       "Ajusta el tipo de cambio al que tu banco te cobra el dólar de la deuda.",
     ],
     source: {

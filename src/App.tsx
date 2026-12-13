@@ -191,6 +191,31 @@ export default function App() {
     funding.methodViews.find(
       (view) => view.methodId === funding.winnerMethodId && view.best !== null,
     ) ?? null;
+  const disbursementLeaderView =
+    funding.methodViews.find(
+      (view) =>
+        view.methodId === funding.lowestDisbursementMethodId &&
+        view.best !== null,
+    ) ?? null;
+  const sameLeader =
+    winnerView !== null &&
+    disbursementLeaderView !== null &&
+    winnerView.methodId === disbursementLeaderView.methodId;
+  const upfrontDelta =
+    winnerView?.best && disbursementLeaderView?.best
+      ? winnerView.best.penPerPurchase -
+        disbursementLeaderView.best.penPerPurchase
+      : 0;
+  const cashbackDiscount = winnerView?.best
+    ? winnerView.best.penPerPurchase -
+      (winnerView.best.netEconomicCostPen ?? winnerView.best.penPerPurchase)
+    : 0;
+  const netAdvantage =
+    winnerView?.best && disbursementLeaderView?.best
+      ? (disbursementLeaderView.best.netEconomicCostPen ??
+          disbursementLeaderView.best.penPerPurchase) -
+        (winnerView.best.netEconomicCostPen ?? winnerView.best.penPerPurchase)
+      : 0;
   const bestId =
     funding.winnerMethodId ?? bestResult?.method.id ?? cheapestId;
 
@@ -341,35 +366,87 @@ export default function App() {
           </>
         )}
 
-        {winnerView?.best ? (
+        {winnerView?.best && disbursementLeaderView?.best ? (
           <section className="summary-banner" role="status">
-            El método con menor costo neto es{" "}
-            <strong>{winnerView.methodName}</strong> con{" "}
-            <strong>
-              {formatPen(
-                winnerView.best.netEconomicCostPen ??
-                  winnerView.best.penPerPurchase,
-              )}
-            </strong>{" "}
-            por compra (desembolso{" "}
-            {formatPen(winnerView.best.penPerPurchase)}).
-            {winnerView.best.cashbackAmount > 0 ? (
+            <span className="summary-banner-title">Resumen</span>
+            {sameLeader ? (
+              <span className="summary-line">
+                <strong className="summary-label">
+                  Menor desembolso y menor costo neto:
+                </strong>{" "}
+                <span className="summary-name-net">
+                  {winnerView.methodName}
+                </span>{" "}
+                · {formatPen(winnerView.best.penPerPurchase)} de desembolso ·{" "}
+                {formatPen(
+                  winnerView.best.netEconomicCostPen ??
+                    winnerView.best.penPerPurchase,
+                )}{" "}
+                de costo neto por compra.
+              </span>
+            ) : (
               <>
-                {" "}
+                <span className="summary-line">
+                  <strong className="summary-label">
+                    Menor desembolso:
+                  </strong>{" "}
+                  <span className="summary-name-disbursement">
+                    {disbursementLeaderView.methodName}
+                  </span>{" "}
+                  ({formatPen(disbursementLeaderView.best.penPerPurchase)}).
+                </span>
+                <span className="summary-line">
+                  <strong className="summary-label">
+                    Menor costo neto:
+                  </strong>{" "}
+                  <span className="summary-name-net">
+                    {winnerView.methodName}
+                  </span>{" "}
+                  (
+                  {formatPen(
+                    winnerView.best.netEconomicCostPen ??
+                      winnerView.best.penPerPurchase,
+                  )}{" "}
+                  neto).
+                </span>
+                <span className="summary-line">
+                  <strong className="summary-label">Interpretación:</strong>{" "}
+                  <span className="summary-name-net">
+                    {winnerView.methodName}
+                  </span>{" "}
+                  desembolsa {formatPen(upfrontDelta)} más, pero su cashback
+                  le descuenta {formatPen(cashbackDiscount)} → termina{" "}
+                  {formatPen(netAdvantage)} menos en neto frente a{" "}
+                  <span className="summary-name-disbursement">
+                    {disbursementLeaderView.methodName}
+                  </span>
+                  .
+                </span>
+              </>
+            )}
+            {winnerView.best.cashbackAmount > 0 ? (
+              <span className="summary-line">
                 Cashback estimado:{" "}
                 <strong>
                   {formatUsd(winnerView.best.cashbackAmount, 2)}{" "}
                   {winnerView.best.cashbackAsset}
                 </strong>
                 , para la siguiente compra.
-              </>
+              </span>
             ) : null}
+            <span className="summary-line">
+              <strong className="summary-label">Ganador:</strong>{" "}
+              <span className="summary-name-net">{winnerView.methodName}</span>
+            </span>
           </section>
         ) : bestResult ? (
           <section className="summary-banner" role="status">
-            El método más económico es <strong>{bestResult.method.name}</strong>{" "}
-            con un costo total de{" "}
-            <strong>{formatUsd(bestResult.breakdown.totalUSD)}</strong>.
+            <span className="summary-banner-title">Resumen</span>
+            <span className="summary-line">
+              El método más económico es{" "}
+              <strong>{bestResult.method.name}</strong> con un costo total de{" "}
+              <strong>{formatUsd(bestResult.breakdown.totalUSD)}</strong>.
+            </span>
           </section>
         ) : null}
 
@@ -379,6 +456,7 @@ export default function App() {
           purchaseCurrency={currency}
           results={results}
           cheapestId={bestId}
+          lowestDisbursementId={funding.lowestDisbursementMethodId}
           funding={funding.byMethodId}
           selectedId={selectedId}
           onSelect={handleSelect}

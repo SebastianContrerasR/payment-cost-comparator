@@ -77,7 +77,11 @@ describe("App (renderizado inicial)", () => {
   });
 
   it("elige al ganador por costo neto en soles con el escenario por defecto", () => {
-    expect(html).toContain("menor costo neto es");
+    expect(html).toContain("summary-banner-title");
+    expect(html).toContain(">Resumen<");
+    expect(html).toContain("summary-name-net");
+    expect(html).toContain("Ganador:");
+    expect(html).toContain("Menor desembolso y menor costo neto");
     expect(html).toContain("TakeCard (Takenos)");
     expect(html).toContain("S/ 1,127.14");
     expect(html).toContain("$307.5262");
@@ -125,7 +129,11 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("Desembolso");
     expect(html).toContain("funding-table-row--best");
     expect(html).toContain("Comparación de métodos de pago");
-    expect(html).toContain("Menor costo neto:</strong>");
+    expect(html).toContain("Menor desembolso y menor costo neto:</strong>");
+    expect(html).toContain("funding-table-row--disbursement");
+    expect(html).toContain('aria-label="Ordenar la tabla de fondeo"');
+    expect(html).toContain("Ordenar por");
+    expect((html.match(/~ \$326\.55 USD/g) ?? []).length).toBeGreaterThanOrEqual(2);
     expect(html).toContain("Rutas alternativas y redes · OKX Card");
     expect(html).toContain("planes B de esa misma fila");
     expect(html).toContain("Ver desglose");
@@ -171,7 +179,8 @@ describe("App (renderizado inicial)", () => {
     expect(html).toContain("Menor costo neto");
     expect(html).toContain("Tarjeta de crédito");
     expect(html).toContain("Costo neto");
-    expect(html).toContain("funding-net-lowest");
+    expect(html).toContain("funding-net-winner");
+    expect(html).toContain("funding-disbursement-lowest");
     expect(html.indexOf("Ver desglose de la ruta de IO")).toBeGreaterThan(
       html.indexOf("Ver desglose de la ruta de MEXC Card"),
     );
@@ -183,12 +192,12 @@ describe("App (renderizado inicial)", () => {
     expect(html).not.toContain("cuánto debería costar 1 USDT sin");
     expect(html).toContain("no lista BEP20");
     expect(html.indexOf("Fuentes de adquisición")).toBeLessThan(
-      html.indexOf("El método con menor costo neto es"),
+      html.indexOf("Menor desembolso y menor costo neto:"),
     );
     expect(
       html.indexOf('aria-label="Mejor ruta de fondeo por método de pago"'),
     ).toBeGreaterThan(
-      html.indexOf("El método con menor costo neto es"),
+      html.indexOf("Menor desembolso y menor costo neto:"),
     );
     expect(
       html.indexOf('aria-label="Mejor ruta de fondeo por método de pago"'),

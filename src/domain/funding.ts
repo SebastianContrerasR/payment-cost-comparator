@@ -431,6 +431,7 @@ export function applyCashback(
   cashbackAmount: number,
   cashbackAsset: string,
   cashbackPenPerUsd: number | null,
+  discountInNetCost = true,
 ): FundingSummary {
   const cashbackValuePen =
     cashbackPenPerUsd === null || !Number.isFinite(cashbackPenPerUsd)
@@ -448,7 +449,11 @@ export function applyCashback(
     cashbackAsset,
     cashbackValuePen,
     netEconomicCostPen:
-      cashbackValuePen === null ? null : penPerPurchase - cashbackValuePen,
+      cashbackValuePen === null
+        ? null
+        : discountInNetCost
+          ? penPerPurchase - cashbackValuePen
+          : penPerPurchase,
     penPerPurchase,
   };
 }

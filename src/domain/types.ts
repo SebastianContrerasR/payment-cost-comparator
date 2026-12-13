@@ -39,6 +39,8 @@ export interface CashbackConfig {
 
   currency: string;
 
+  discountInNetCost?: boolean;
+
   timing?: string;
 
   base: CashbackBase;

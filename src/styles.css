@@ -450,6 +450,12 @@ code {
   color: var(--accent);
 }
 
+.chip-disbursement {
+  background: var(--accent-soft);
+  border-color: var(--chip-fee-border);
+  color: var(--accent);
+}
+
 .input-panel {
   display: flex;
   flex-direction: column;
@@ -704,10 +710,6 @@ code {
 }
 
 .summary-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
   background: linear-gradient(90deg, var(--success-soft), var(--banner-gradient-end) 70%);
   border: 1px solid var(--success-border);
   border-radius: var(--radius);
@@ -715,8 +717,40 @@ code {
   padding: 13px 18px;
 }
 
+.summary-banner-title {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--success);
+}
+
+.summary-line {
+  display: block;
+}
+
+.summary-line + .summary-line {
+  margin-top: 2px;
+}
+
 .summary-banner strong {
   color: var(--success);
+}
+
+.summary-banner strong.summary-label {
+  color: var(--text);
+}
+
+.summary-name-net {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.summary-name-disbursement {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .table-card {
@@ -2030,7 +2064,12 @@ code {
   color: var(--credit-text);
 }
 
-.funding-net-lowest {
+.funding-net-winner {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.funding-disbursement-lowest {
   color: var(--accent);
   font-weight: 700;
 }
@@ -2274,32 +2313,20 @@ code {
   }
 }
 
+.funding-table-row--disbursement {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .funding-table-row--best {
   background: var(--success-soft);
   box-shadow: inset 3px 0 0 var(--success);
 }
 
-.funding-table-row--best > span[data-label="Desembolso"] {
-  color: var(--success);
-  font-weight: 700;
-}
-
-.funding-table-row .chip-cheap {
+.funding-table-row .chip-cheap,
+.funding-table-row .chip-disbursement {
   align-self: flex-start;
   margin-top: 2px;
-}
-
-.funding-winner {
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  border-radius: var(--radius-small);
-  background: var(--success-soft);
-  font-size: 12.5px;
-  line-height: 1.45;
-}
-
-.funding-winner strong {
-  color: var(--success);
 }
 
 .funding-legend {
@@ -2340,6 +2367,12 @@ code {
   box-shadow: inset 3px 0 0 var(--credit-accent);
 }
 
+.funding-legend-dot--disbursement {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .funding-cashback-btn {
   border: 0;
   padding: 0;
@@ -2359,6 +2392,67 @@ code {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+.funding-mobile-sort {
+  display: none;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+
+.funding-mobile-sort-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.funding-sort-toggle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  background: var(--control-bg);
+}
+
+.funding-sort-option {
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: calc(var(--radius-small) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.funding-sort-option:hover:not(.is-active) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.funding-sort-option.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.funding-sort-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+  .funding-mobile-sort {
+    display: flex;
+  }
 }
 
 .funding-alternatives {

@@ -2,17 +2,20 @@ import {
   PURCHASE_CURRENCIES,
   type ExchangeRateInput,
   type PurchaseCurrency,
+  type SettlementRateInput,
 } from "../../domain/types";
 
 export interface InputJsonValues {
   currency: PurchaseCurrency;
   amount: number | null;
   exchangeRates: ExchangeRateInput;
+  settlementRates: SettlementRateInput;
   methods: string[];
 }
 
 export interface InputJsonParseOptions {
   rateKeys: readonly string[];
+  settlementRateKeys: readonly string[];
   knownMethodIds: readonly string[];
 }
 
@@ -46,6 +49,7 @@ export function serializeInputJsonObject(values: InputJsonValues): object {
     currency: values.currency,
     amount: values.amount,
     exchangeRates: values.exchangeRates,
+    settlementRates: values.settlementRates,
     methods: values.methods,
   };
 }
@@ -110,6 +114,40 @@ export function parseInputJsonObject(
     exchangeRates[key] = rate.value;
   }
 
+  if (!isRecord(value.settlementRates)) {
+    return {
+      ok: false,
+      error: `"${path("settlementRates")}" debe ser un objeto.`,
+    };
+  }
+
+  for (const key of Object.keys(value.settlementRates)) {
+    if (!options.settlementRateKeys.includes(key)) {
+      return {
+        ok: false,
+        error: `La liquidación "${key}" no existe; usa las claves del JSON generado.`,
+      };
+    }
+  }
+
+  const settlementRates: SettlementRateInput = {};
+  for (const key of options.settlementRateKeys) {
+    if (!(key in value.settlementRates)) {
+      return {
+        ok: false,
+        error: `Falta "${path(`settlementRates.${key}`)}".`,
+      };
+    }
+    const rate = readNumber(
+      value.settlementRates[key],
+      path(`settlementRates.${key}`),
+    );
+    if (!rate.ok) {
+      return rate;
+    }
+    settlementRates[key] = rate.value;
+  }
+
   if (!Array.isArray(value.methods)) {
     return {
       ok: false,
@@ -143,6 +181,7 @@ export function parseInputJsonObject(
       currency: currency as PurchaseCurrency,
       amount: amount.value,
       exchangeRates,
+      settlementRates,
       methods,
     },
   };

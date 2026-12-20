@@ -20,12 +20,66 @@ import type { OkCalculationResult } from "./domain/types";
 import { useActiveMethods } from "./hooks/useActiveMethods";
 import { useComparison } from "./hooks/useComparison";
 import { useFunding } from "./hooks/useFunding";
-import { usePurchaseInputs } from "./hooks/usePurchaseInputs";
+import {
+  DEFAULT_SETTLEMENT_RATES,
+  usePurchaseInputs,
+} from "./hooks/usePurchaseInputs";
+import {
+  BINANCE_P2P_PAYMENT_METHODS,
+  fetchMarketRateUpdate,
+  type MarketRefreshState,
+} from "./utils/marketRates";
 import { useTheme } from "./hooks/useTheme";
 import { useVisibleColumns } from "./hooks/useVisibleColumns";
 import ShareButton from "./components/ShareButton/ShareButton";
 import { decodeConfigParam, encodeConfigParam } from "./utils/configUrl";
 import { formatPen, formatUsd } from "./utils/currency";
+
+const MARKET_UPDATED_KEY = "payment-cost-comparator.market-rates-updated-at";
+const BINANCE_P2P_METHODS_KEY =
+  "payment-cost-comparator.binance-p2p-methods";
+
+function readBinanceP2pMethods(): string[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+  try {
+    const raw = window.localStorage.getItem(BINANCE_P2P_METHODS_KEY);
+    if (raw === null) {
+      return [];
+    }
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    const known = new Set(
+      BINANCE_P2P_PAYMENT_METHODS.map((method) => method.identifier),
+    );
+    return parsed.filter(
+      (value, index): value is string =>
+        typeof value === "string" &&
+        known.has(value) &&
+        parsed.indexOf(value) === index,
+    );
+  } catch {
+    return [];
+  }
+}
+
+function readMarketUpdatedAt(): number | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(MARKET_UPDATED_KEY);
+    const parsed = raw === null ? null : Number(raw);
+    return parsed !== null && Number.isFinite(parsed) && parsed > 0
+      ? parsed
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 function readUrlConfigValue(): ConfigJsonValues | null {
   if (typeof window === "undefined") {
@@ -42,6 +96,7 @@ function readUrlConfigValue(): ConfigJsonValues | null {
     }
     const parsed = parseConfigJson(JSON.stringify(document), {
       rateKeys: RATE_KEYS,
+      settlementRateKeys: Object.keys(DEFAULT_SETTLEMENT_RATES),
       knownMethodIds: paymentMethods.map((method) => method.id),
     });
     return parsed.ok ? parsed.value : null;
@@ -57,9 +112,12 @@ export default function App() {
     amount,
     amounts,
     exchangeRates,
+    settlementRates,
     setCurrency,
     setAmount,
     setExchangeRate,
+    setSettlementRates,
+    setSettlementRate,
     applyPurchaseInputs,
   } = usePurchaseInputs(
     urlConfig
@@ -67,6 +125,7 @@ export default function App() {
           currency: urlConfig.purchase.currency,
           amount: urlConfig.purchase.amount,
           exchangeRates: urlConfig.purchase.exchangeRates,
+          settlementRates: urlConfig.purchase.settlementRates,
         }
       : null,
   );
@@ -128,8 +187,84 @@ export default function App() {
     comparisonMethods,
     purchase,
     exchangeRates,
+    settlementRates,
   );
   const funding = useFunding(results, urlConfig?.funding ?? null);
+
+  const [marketRefresh, setMarketRefresh] = useState<MarketRefreshState>(
+    () => ({
+      loading: false,
+      updatedAt: readMarketUpdatedAt(),
+      message: null,
+    }),
+  );
+  const [binanceP2pMethods, setBinanceP2pMethodsState] = useState<string[]>(
+    readBinanceP2pMethods,
+  );
+  const setBinanceP2pMethods = useCallback((methods: string[]) => {
+    setBinanceP2pMethodsState(methods);
+    try {
+      window.localStorage.setItem(
+        BINANCE_P2P_METHODS_KEY,
+        JSON.stringify(methods),
+      );
+    } catch {
+    }
+  }, []);
+
+  const handleRefreshMarketRates = useCallback(async () => {
+    setMarketRefresh((previous) => ({
+      ...previous,
+      loading: true,
+      message: null,
+    }));
+    let binanceP2pAmountUsdt: number | null = null;
+    for (const methodId of [
+      "binance-card-usdt",
+      "binance-card",
+      "binance-card-u",
+    ]) {
+      const target = results.find(
+        (result) => result.status === "ok" && result.method.id === methodId,
+      );
+      if (target !== undefined && target.status === "ok") {
+        binanceP2pAmountUsdt = target.breakdown.totalBeforeCashbackAsset;
+        break;
+      }
+    }
+    const update = await fetchMarketRateUpdate(undefined, {
+      binanceP2pMethods,
+      binanceP2pAmountUsdt,
+    });
+    if (Object.keys(update.settlementRates).length > 0) {
+      setSettlementRates(update.settlementRates);
+    }
+    for (const [key, value] of Object.entries(update.conversionRates)) {
+      funding.setConversionRate(key, value);
+    }
+    for (const [key, value] of Object.entries(update.sourceRates)) {
+      funding.setSourceRate(key, value);
+    }
+    const hasAnyUpdate =
+      Object.keys(update.settlementRates).length > 0 ||
+      Object.keys(update.conversionRates).length > 0 ||
+      Object.keys(update.sourceRates).length > 0;
+    const updatedAt = hasAnyUpdate ? Date.now() : null;
+    if (updatedAt !== null) {
+      try {
+        window.localStorage.setItem(MARKET_UPDATED_KEY, String(updatedAt));
+      } catch {
+      }
+    }
+    setMarketRefresh((previous) => ({
+      loading: false,
+      updatedAt: updatedAt ?? previous.updatedAt,
+      message:
+        update.errors.length > 0
+          ? `No se pudo actualizar: ${update.errors.join(", ")}. Tus valores actuales se mantienen.`
+          : null,
+    }));
+  }, [binanceP2pMethods, funding, results, setSettlementRates]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -144,6 +279,7 @@ export default function App() {
             currency,
             amounts,
             exchangeRates,
+            settlementRates,
             methods: activeMethodIds,
             fundingSettings: funding.settings,
           }),
@@ -154,7 +290,14 @@ export default function App() {
       }
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [currency, amounts, exchangeRates, activeMethodIds, funding.settings]);
+  }, [
+    currency,
+    amounts,
+    exchangeRates,
+    settlementRates,
+    activeMethodIds,
+    funding.settings,
+  ]);
 
   const buildShareUrl = () => {
     const url = new URL(window.location.href);
@@ -164,6 +307,7 @@ export default function App() {
         currency,
         amounts,
         exchangeRates,
+        settlementRates,
         methods: activeMethodIds,
         fundingSettings: funding.settings,
       }),
@@ -329,11 +473,13 @@ export default function App() {
               currency,
               amount,
               exchangeRates,
+              settlementRates,
               methods: [...activeMethodIds],
             }}
             fundingSettings={funding.settings}
             parseOptions={{
               rateKeys: RATE_KEYS,
+              settlementRateKeys: Object.keys(DEFAULT_SETTLEMENT_RATES),
               knownMethodIds: paymentMethods.map((method) => method.id),
             }}
             onApply={(update) => {
@@ -341,6 +487,7 @@ export default function App() {
                 currency: update.purchase.currency,
                 amount: update.purchase.amount,
                 exchangeRates: update.purchase.exchangeRates,
+                settlementRates: update.purchase.settlementRates,
               });
               setActiveMethods(update.purchase.methods);
               funding.applySettings(update.funding);
@@ -360,9 +507,19 @@ export default function App() {
               onResetMethods={resetMethods}
               exchangeRates={exchangeRates}
               onExchangeRateChange={setExchangeRate}
+              settlementRates={settlementRates}
+              onSettlementRateChange={setSettlementRate}
+              onRefreshMarketRates={() => void handleRefreshMarketRates()}
+              marketRefresh={marketRefresh}
             />
 
-            <FundingInputs model={funding} />
+            <FundingInputs
+              model={funding}
+              onRefreshMarketRates={() => void handleRefreshMarketRates()}
+              marketRefresh={marketRefresh}
+              binanceP2pMethods={binanceP2pMethods}
+              onBinanceP2pMethodsChange={setBinanceP2pMethods}
+            />
           </>
         )}
 

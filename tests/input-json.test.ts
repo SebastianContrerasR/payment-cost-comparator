@@ -7,6 +7,12 @@ import {
 
 const options = {
   rateKeys: ["visa", "mastercard", "paypay"],
+  settlementRateKeys: [
+    "okx-card",
+    "binance-card",
+    "binance-card-usdt",
+    "binance-card-u",
+  ],
   knownMethodIds: ["binance-card", "okx-card"],
 };
 
@@ -17,6 +23,12 @@ const values: InputJsonValues = {
     visa: 157.710157,
     mastercard: 157.51008064,
     paypay: 157.71524839,
+  },
+  settlementRates: {
+    "okx-card": 1,
+    "binance-card": 1,
+    "binance-card-usdt": 0.9993,
+    "binance-card-u": 0.996442,
   },
   methods: ["binance-card", "okx-card"],
 };
@@ -35,6 +47,12 @@ describe("input JSON", () => {
         currency: "USD",
         amount: null,
         exchangeRates: { visa: null, mastercard: 158, paypay: null },
+        settlementRates: {
+          "okx-card": null,
+          "binance-card": 1,
+          "binance-card-usdt": 1,
+          "binance-card-u": 1,
+        },
         methods: [],
       }),
       options,
@@ -46,6 +64,12 @@ describe("input JSON", () => {
         currency: "USD",
         amount: null,
         exchangeRates: { visa: null, mastercard: 158, paypay: null },
+        settlementRates: {
+          "okx-card": null,
+          "binance-card": 1,
+          "binance-card-usdt": 1,
+          "binance-card-u": 1,
+        },
         methods: [],
       },
     });
@@ -82,6 +106,30 @@ describe("input JSON", () => {
       ok: false,
       error: 'Falta "exchangeRates.paypay".',
     });
+  });
+
+  it("exige todas las tasas de liquidación conocidas", () => {
+    expect(
+      parseInputJson(
+        JSON.stringify({
+          ...values,
+          settlementRates: { "okx-card": 1, "binance-card": 1 },
+        }),
+        options,
+      ),
+    ).toEqual({
+      ok: false,
+      error: 'Falta "settlementRates.binance-card-usdt".',
+    });
+    expect(
+      parseInputJson(
+        JSON.stringify({
+          ...values,
+          settlementRates: { ...values.settlementRates, otro: 1 },
+        }),
+        options,
+      ).ok,
+    ).toBe(false);
   });
 
   it("rechaza métodos desconocidos", () => {

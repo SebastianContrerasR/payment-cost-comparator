@@ -10,6 +10,12 @@ import { readPurchaseInputs } from "../src/hooks/usePurchaseInputs";
 
 const options = {
   rateKeys: ["visa", "mastercard", "paypay"],
+  settlementRateKeys: [
+    "okx-card",
+    "binance-card",
+    "binance-card-usdt",
+    "binance-card-u",
+  ],
   knownMethodIds: ["binance-card", "okx-card"],
 };
 
@@ -33,6 +39,7 @@ function defaultSource(): { purchase: ConfigJsonValues["purchase"]; fundingSetti
       currency: saved.currency,
       amount: saved.amounts[saved.currency],
       exchangeRates: saved.exchangeRates,
+      settlementRates: saved.settlementRates,
       methods: ["binance-card"],
     },
     fundingSettings: readFundingSettings(),
@@ -63,6 +70,12 @@ describe("config JSON", () => {
       currency: "USD",
       amount: null,
       exchangeRates: { visa: null, mastercard: 158, paypay: 159 },
+      settlementRates: {
+        "okx-card": 0.9991,
+        "binance-card": null,
+        "binance-card-usdt": 1,
+        "binance-card-u": 0.996442,
+      },
       methods: [],
     };
     const fundingSettings = {

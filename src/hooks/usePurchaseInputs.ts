@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type {
   ExchangeRateInput,
   PurchaseCurrency,
+  SettlementRateInput,
 } from "../domain/types";
 
 const STORAGE_KEY = "payment-cost-comparator.purchase-inputs";
@@ -17,16 +18,25 @@ export const DEFAULT_EXCHANGE_RATES: ExchangeRateInput = {
   paypay: 157.71524839,
 };
 
+export const DEFAULT_SETTLEMENT_RATES: SettlementRateInput = {
+  "okx-card": 1,
+  "binance-card": 1,
+  "binance-card-usdt": 1,
+  "binance-card-u": 1,
+};
+
 export interface PurchaseInputSettings {
   currency: PurchaseCurrency;
   amounts: Record<PurchaseCurrency, number | null>;
   exchangeRates: ExchangeRateInput;
+  settlementRates: SettlementRateInput;
 }
 
 export interface PurchaseInputUpdate {
   currency: PurchaseCurrency;
   amount: number | null;
   exchangeRates: ExchangeRateInput;
+  settlementRates: SettlementRateInput;
 }
 
 function defaultPurchaseInputs(): PurchaseInputSettings {
@@ -34,6 +44,7 @@ function defaultPurchaseInputs(): PurchaseInputSettings {
     currency: "JPY",
     amounts: { ...DEFAULT_AMOUNTS },
     exchangeRates: { ...DEFAULT_EXCHANGE_RATES },
+    settlementRates: { ...DEFAULT_SETTLEMENT_RATES },
   };
 }
 
@@ -64,6 +75,20 @@ function readAmounts(
     JPY: readNullableNumber(value.JPY, fallback.JPY),
     USD: readNullableNumber(value.USD, fallback.USD),
   };
+}
+
+function readSettlementRates(
+  value: unknown,
+  fallback: SettlementRateInput,
+): SettlementRateInput {
+  if (!isRecord(value)) {
+    return { ...fallback };
+  }
+  const result: SettlementRateInput = { ...fallback };
+  for (const key of Object.keys(fallback)) {
+    result[key] = readNullableNumber(value[key], fallback[key] ?? null);
+  }
+  return result;
 }
 
 function readExchangeRates(
@@ -104,6 +129,10 @@ export function readPurchaseInputs(): PurchaseInputSettings {
         parsed.exchangeRates,
         defaults.exchangeRates,
       ),
+      settlementRates: readSettlementRates(
+        parsed.settlementRates,
+        defaults.settlementRates,
+      ),
     };
   } catch {
     return defaults;
@@ -121,6 +150,7 @@ export function mergePurchaseOverride(
       [override.currency]: override.amount,
     },
     exchangeRates: { ...base.exchangeRates, ...override.exchangeRates },
+    settlementRates: { ...base.settlementRates, ...override.settlementRates },
   };
 }
 
@@ -131,9 +161,12 @@ export function usePurchaseInputs(
   amount: number | null;
   amounts: Record<PurchaseCurrency, number | null>;
   exchangeRates: ExchangeRateInput;
+  settlementRates: SettlementRateInput;
   setCurrency: (currency: PurchaseCurrency) => void;
   setAmount: (value: number | null) => void;
   setExchangeRate: (key: string, value: number | null) => void;
+  setSettlementRates: (update: SettlementRateInput) => void;
+  setSettlementRate: (key: string, value: number | null) => void;
   applyPurchaseInputs: (update: PurchaseInputUpdate) => void;
 } {
   const [inputs, setInputs] = useState<PurchaseInputSettings>(() => {
@@ -167,6 +200,23 @@ export function usePurchaseInputs(
     }));
   }, []);
 
+  const setSettlementRates = useCallback((update: SettlementRateInput) => {
+    setInputs((previous) => ({
+      ...previous,
+      settlementRates: { ...previous.settlementRates, ...update },
+    }));
+  }, []);
+
+  const setSettlementRate = useCallback(
+    (key: string, value: number | null) => {
+      setInputs((previous) => ({
+        ...previous,
+        settlementRates: { ...previous.settlementRates, [key]: value },
+      }));
+    },
+    [],
+  );
+
   const applyPurchaseInputs = useCallback((update: PurchaseInputUpdate) => {
     setInputs((previous) => ({
       currency: update.currency,
@@ -175,6 +225,7 @@ export function usePurchaseInputs(
         [update.currency]: update.amount,
       },
       exchangeRates: { ...previous.exchangeRates, ...update.exchangeRates },
+      settlementRates: { ...previous.settlementRates, ...update.settlementRates },
     }));
   }, []);
 
@@ -183,9 +234,12 @@ export function usePurchaseInputs(
     amount: inputs.amounts[inputs.currency],
     amounts: inputs.amounts,
     exchangeRates: inputs.exchangeRates,
+    settlementRates: inputs.settlementRates,
     setCurrency,
     setAmount,
     setExchangeRate,
+    setSettlementRates,
+    setSettlementRate,
     applyPurchaseInputs,
   };
 }

@@ -23,6 +23,7 @@
 - Comisión por transacción: 0%.
 - Comisión por cambio de divisa (FX Fee): 0%.
 - Comisión por conversión de criptomonedas a moneda fiat: 0.1% (spread de conversión a tasa de mercado).
+- Liquidación al pagar: el débito en USDG usa la cotización USD/USD G vigente al procesar (flota en el día), además del spread anterior. Es editable y actualizable desde el mercado (OKX spot USDG/USDT × USDT/USD); en compras en soles el detalle solo muestra el USDG debitado, así que la tasa ahí derivada es aproximada (requiere la tasa de red PEN→USD del día de procesamiento).
 
 **Cashback actual**
 - Nivel: No VIP.
@@ -50,6 +51,8 @@
 ## 3. Binance Card
 
 La tarjeta tiene tres variantes según el activo con el que se paga. Comparten red y cashback; cambian las comisiones.
+
+Al pagar, Binance convierte el USD al activo elegido (orden de prioridad) a la cotización vigente al procesar, que incluye aparte un spread no publicado y se mueve durante el día; el fee cripto del tarifario se suma sobre esa cotización. Verificado en compras reales en USD: con USDC la cotización fue 1.0000 USD/USDC (débito = monto × 1.001, exacto) y con U fue 0.9964 USD/U (débito de 64.750403 U por una compra de 64.52 USD, con fees 0%). La app modela esa cotización como tasa editable USD/activo y la puede actualizar desde Binance spot (pares contra USDT × USDT/USD).
 
 El cashback se calcula sobre el monto de la compra convertido a USD, no sobre el total con comisiones: las comisiones no son gasto elegible (FAQ del cashback del Global Program).
 
@@ -109,7 +112,7 @@ Aplica la misma tabla de niveles que la variante USDC: 1.5%, 2.0% y 3.0%, con el
 Aplica la misma tabla de niveles que las variantes USDC y USDT: 1.5%, 2.0% y 3.0%, con el límite de 100 USD en el Nivel 3.
 
 **Fondeo**
-- Ruta: Binance P2P → Binance Card (U), con conversión USDT → U a paridad 1:1 y sin costo de conversión.
+- Ruta: Binance P2P → Binance Card (U), con conversión USDT → U a la cotización spot vigente (editable/actualizable; el precio de U oscila a ambos lados de la par durante el día, p. ej. 1 USDT = 0.9991795 U en una lectura reciente) y sin costo de conversión. La tasa de fondeo y la de liquidación al pagar deben tomarse del mismo momento para no contar la desviación dos veces.
 
 **Documentación**
 - [Comisiones de Binance Card](https://www.binance.com/es-LA/support/faq/detail/f34b3138d61a4f79b594bb7290ac09b3)

@@ -71,6 +71,7 @@ export interface PaymentMethod {
   supportedCurrencies: PurchaseCurrency[];
   enabled: boolean;
   isCreditCard?: boolean;
+  settlementAsset?: Asset;
   fees: FeesConfig;
   cashback: CashbackConfig;
   funding: FundingRequirement | null;
@@ -80,6 +81,8 @@ export interface PaymentMethod {
 }
 
 export type ExchangeRateInput = Record<string, number | null>;
+
+export type SettlementRateInput = Record<string, number | null>;
 
 export interface OtherFeeLine {
   rule: FeeRule;
@@ -104,6 +107,11 @@ export interface CalculationBreakdown {
 
   otherFeeLines: OtherFeeLine[];
   otherFeesCostUSD: number;
+
+  settlementAsset: Asset | null;
+  settlementRate: number | null;
+  totalBeforeCashbackAsset: number;
+  settlementCostAsset: number;
 
   totalBeforeCashbackUSD: number;
 

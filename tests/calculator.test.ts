@@ -491,6 +491,119 @@ describe("Compras en dólares", () => {
   });
 });
 
+describe("Liquidación USD a la stablecoin de la billetera", () => {
+  it("sin tasas configuradas usa paridad 1 y deja los totales intactos", () => {
+    const result = calculateMethod(
+      methodById("binance-card"),
+      { currency: "USD", amount: 500 },
+      {},
+    );
+    if (result.status !== "ok") {
+      throw new Error("El escenario debe calcular correctamente.");
+    }
+    expect(result.breakdown.settlementAsset).toBe("USDC");
+    expect(result.breakdown.settlementRate).toBe(1);
+    expect(result.breakdown.totalBeforeCashbackAsset).toBeCloseTo(500.5, 6);
+    expect(result.breakdown.settlementCostAsset).toBe(0);
+    expect(result.breakdown.totalUSD).toBeCloseTo(490.5, 6);
+  });
+
+  it("reproduce el débito USDC observado: fee 0.1% y cotización a la par", () => {
+    const result = calculateMethod(
+      methodById("binance-card"),
+      { currency: "USD", amount: 1622.74 },
+      {},
+      { "binance-card": 1 },
+    );
+    if (result.status !== "ok") {
+      throw new Error("El escenario debe calcular correctamente.");
+    }
+    expect(result.breakdown.totalBeforeCashbackUSD).toBeCloseTo(1624.36274, 6);
+    expect(result.breakdown.totalBeforeCashbackAsset).toBeCloseTo(
+      1624.36274,
+      6,
+    );
+    expect(result.breakdown.cashbackTierLabel).toContain("Nivel 3");
+    expect(result.breakdown.effectiveCashbackUSD).toBeCloseTo(48.6822, 6);
+    expect(result.breakdown.totalUSD).toBeCloseTo(
+      1624.36274 - 48.6822,
+      6,
+    );
+  });
+
+  it("reproduce el débito U observado con cotización bajo la par y sin mover el cashback", () => {
+    const result = calculateMethod(
+      methodById("binance-card-u"),
+      { currency: "USD", amount: 64.52 },
+      {},
+      { "binance-card-u": 0.9964416746564495 },
+    );
+    if (result.status !== "ok") {
+      throw new Error("El escenario debe calcular correctamente.");
+    }
+    expect(result.breakdown.settlementRate).toBeCloseTo(0.9964416747, 8);
+    expect(result.breakdown.totalBeforeCashbackAsset).toBeCloseTo(
+      64.750403,
+      6,
+    );
+    expect(result.breakdown.settlementCostAsset).toBeCloseTo(0.230403, 6);
+    expect(result.breakdown.cashbackBaseUSD).toBe(64.52);
+    expect(result.breakdown.cashbackTierLabel).toContain("Nivel 1");
+    expect(result.breakdown.effectiveCashbackUSD).toBeCloseTo(0.9678, 6);
+    expect(result.breakdown.totalUSD).toBeCloseTo(63.782603, 6);
+  });
+
+  it("aplica también en compras en USD de OKX", () => {
+    const result = calculateMethod(
+      methodById("okx-card"),
+      { currency: "USD", amount: 500 },
+      {},
+      { "okx-card": 0.999 },
+    );
+    if (result.status !== "ok") {
+      throw new Error("El escenario debe calcular correctamente.");
+    }
+    expect(result.breakdown.settlementAsset).toBe("USDG");
+    expect(result.breakdown.totalBeforeCashbackAsset).toBeCloseTo(
+      500.5 / 0.999,
+      6,
+    );
+    expect(result.breakdown.effectiveCashbackUSD).toBe(5);
+    expect(result.breakdown.totalUSD).toBeCloseTo(500.5 / 0.999 - 5, 6);
+  });
+
+  it("una tasa nula o no positiva es error solo del método afectado", () => {
+    const comparison = compareMethods(
+      paymentMethods,
+      { currency: "USD", amount: 500 },
+      {},
+      { "binance-card-u": null, "okx-card": 0 },
+    );
+    const byId = new Map(
+      comparison.results.map((result) => [result.method.id, result]),
+    );
+    expect(byId.get("binance-card-u")?.status).toBe("error");
+    expect(byId.get("okx-card")?.status).toBe("error");
+    expect(byId.get("mexc-card")?.status).toBe("ok");
+    expect(byId.get("binance-card")?.status).toBe("ok");
+  });
+
+  it("los métodos sin liquidación configurada ignoran el mapa", () => {
+    const result = calculateMethod(
+      methodById("mexc-card"),
+      { currency: "USD", amount: 500 },
+      {},
+      { "mexc-card": 0.5 },
+    );
+    if (result.status !== "ok") {
+      throw new Error("El escenario debe calcular correctamente.");
+    }
+    expect(result.breakdown.settlementAsset).toBeNull();
+    expect(result.breakdown.settlementRate).toBeNull();
+    expect(result.breakdown.totalUSD).toBe(485);
+  });
+});
+
 describe("Cashback de Binance por monto de compra", () => {
   const usdPurchase = { currency: "USD" as const, amount: 500 };
 

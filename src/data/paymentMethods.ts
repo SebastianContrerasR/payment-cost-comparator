@@ -82,6 +82,7 @@ const paymentMethods: PaymentMethod[] = [
         "Cuando el pago se procesa, aproximadamente 1 día después de la autorización",
       base: "purchaseAmount",
     },
+    settlementAsset: "USDG",
     funding: { account: "okx:pay", asset: "USDG" },
     requirements: [
       "Utilizar USDG para realizar las compras.",
@@ -137,6 +138,7 @@ const paymentMethods: PaymentMethod[] = [
       timing: "Llega hasta el 10 del mes siguiente, en BTC o USDC según el país",
       base: "purchaseAmount",
     },
+    settlementAsset: "USDC",
     funding: { account: "binance:spot", asset: "USDC" },
     requirements: [
       "Pagar con USDC para aplicar la comisión de conversión preferencial de 0.1%.",
@@ -182,6 +184,7 @@ const paymentMethods: PaymentMethod[] = [
       timing: "Llega hasta el 10 del mes siguiente, en BTC o USDC según el país",
       base: "purchaseAmount",
     },
+    settlementAsset: "USDT",
     funding: { account: "binance:spot", asset: "USDT" },
     requirements: [
       "Pagar con USDT: aplica la comisión general de conversión de criptomonedas de 0.9%.",
@@ -226,6 +229,7 @@ const paymentMethods: PaymentMethod[] = [
       timing: "Llega hasta el 10 del mes siguiente, en BTC o USDC según el país",
       base: "purchaseAmount",
     },
+    settlementAsset: "U",
     funding: { account: "binance:spot", asset: "U" },
     requirements: [
       "Tener saldo en U y comprobar que la cuenta sea elegible en la orden de prioridad de pago de Binance.",

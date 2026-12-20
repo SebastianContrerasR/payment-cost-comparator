@@ -29,6 +29,7 @@ Para cada método habilitado se aplica el flujo del plan (fase 1 - MVP):
 | 1 | Conversión de moneda | JPY: `montoBaseUSD = montoJPY / tipoCambio` · USD: `montoBaseUSD = montoUSD` |
 | 2 | FX fee | `montoConFX = montoBaseUSD × (1 + fxFee)` · en USD el FX fee es 0 |
 | 3 | Crypto fee | `montoConCrypto = montoConFX × (1 + cryptoFee)` |
+| 3b | Liquidación USD → activo (solo Binance Card y OKX Card) | `montoActivo = montoConComisiones / tasa USD-por-activo` (default 1 = paridad; editable y actualizable desde el mercado) |
 | 4 | Otras comisiones | `%` → `× (1 + valor)` · fija → `+ valor USD` |
 | 5 | Cashback potencial | `baseDelCashback × cashbackRate` |
 | 6 | Cashback efectivo | `min(cashbackPotencial, límiteDisponible)` |
@@ -107,6 +108,9 @@ monto de compra.
   elegible según la documentación oficial de cada proveedor. Bybit y
   Bitget conservan la base original (total con comisiones), sin auditar.
 - El límite mensual de cashback se considera **completamente disponible**.
+- **Liquidación al pagar:** Binance Card y OKX Card debitan el activo de la billetera a la cotización vigente al procesar, que flota día a día (no es 1 exacto siempre: verificada en U a 0.9964 USD en una compra real y en USDC a 1.0000). La tasa es editable, tiene switch USD-por-activo / activo-por-USD (default el primero) y un botón **Actualizar tasas** que la rellena desde Binance/OKX spot junto con las conversiones de fondeo y Binance P2P; los inputs manuales quedan como respaldo. El resto de métodos liquida a la par.
+- **Por qué el filtro de vendedores de Binance P2P va en el frontend:** el endpoint público Agent (`ad-list`) no acepta filtro por tipo de vendedor — probados `publisherType`, `userType`, `merchantCheck`, `proMerchantAds` y `order`, todos ignorados; solo filtra por método de pago—. El endpoint clásico de la web (`adv/search` POST) sí acepta `publisherType: "merchant"`, pero no envía cabecera CORS y el navegador lo bloquea desde GitHub Pages; la alternativa SAPI requiere firma con API key, que no se puede embeber en un frontend público. Por eso la app filtra en el cliente (`advertiser.userType === "merchant"` sobre la respuesta del Agent, que sí tiene CORS) y elige el primer merchant cuyo mínimo/máximo y disponible cubran el monto estimado, replicando el default de la sección P2P web (solo merchants). En OKX P2P pasa algo similar: su endpoint web tampoco tiene CORS (y su `userType` es ignorado), la cotización fiat es privada con API key y su API P2P oficial es solo para merchants Super/Diamond autenticados; por eso OKX P2P y LigoPay quedan manuales.
+- **Tipo de cambio PayPay (manual por ahora):** Binance Pay × PayPay convierte el cripto a JPY a la tasa de tiempo real que se muestra solo en la confirmación de pago de la app (requiere login, KYC, IP de Japón y cuenta de turista, vía HIVEX); no hay un endpoint público de esa tasa aplicada. La cotización Binance Pay para merchants es solo para comercios whitelisteados con certificado y firma, y Binance Convert requiere API key. Una aproximación futura sería el cruce spot de Binance (`BTCJPY/BTCUSDT × USDTUSD`, sin par directo `USDTJPY`), pero omitiría el spread de HIVEX, no publicado; no se implementó y el input manual sigue siendo la referencia, a verificar en la app al pagar.
 
 ---
 
@@ -151,6 +155,7 @@ La suite cubre:
 - **Selección de métodos:** visibilidad de todos los métodos en el selector y bloqueo de los no disponibles para la moneda.
 - **Editores JSON:** round-trip y validación estricta (JSON malformado, tipos, IDs y claves desconocidas, claves faltantes) del JSON global de configuración y de sus secciones `purchase` y `funding`.
 - **Persistencia de entradas:** carga, validación y respaldo de la configuración de compra guardada.
+- **Liquidación al pagar:** reproduce débitos reales en USDC (paridad + fee 0.1%) y U (cotización 0.9964 sin fee), no altera la base de cashback y una tasa inválida solo afecta a su método; la actualización desde Binance/OKX se prueba con `fetch` mockeado.
 - **Humo de UI:** renderizado inicial con `react-dom/server` (sin navegador).
 
 ```bash

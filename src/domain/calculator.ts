@@ -7,6 +7,7 @@ import type {
   OtherFeeLine,
   PaymentMethod,
   PurchaseInput,
+  SettlementRateInput,
 } from "./types";
 
 function validateAmount(purchase: PurchaseInput): string | null {
@@ -86,10 +87,31 @@ export function applyOtherFees(
   });
 }
 
+function resolveSettlementRate(
+  method: PaymentMethod,
+  settlementRates: SettlementRateInput,
+): { rate: number } | { reason: string } | null {
+  if (!method.settlementAsset) {
+    return null;
+  }
+  const key = method.id;
+  if (!(key in settlementRates) || settlementRates[key] === undefined) {
+    return { rate: 1 };
+  }
+  const rate = settlementRates[key];
+  if (rate === null || !Number.isFinite(rate) || rate <= 0) {
+    return {
+      reason: `La tasa de liquidación USD/${method.settlementAsset} de "${method.name}" debe ser mayor que cero.`,
+    };
+  }
+  return { rate };
+}
+
 export function calculateMethod(
   method: PaymentMethod,
   purchase: PurchaseInput,
   exchangeRates: ExchangeRateInput,
+  settlementRates: SettlementRateInput = {},
 ): CalculationResult {
   const currencyError = validateCurrency(method, purchase);
   if (currencyError !== null) {
@@ -150,7 +172,20 @@ export function calculateMethod(
       ? potentialCashbackUSD
       : Math.min(potentialCashbackUSD, cashbackCapUSD);
 
-  const totalUSD = totalBeforeCashbackUSD - effectiveCashbackUSD;
+  const resolvedSettlement = resolveSettlementRate(method, settlementRates);
+  if (resolvedSettlement !== null && "reason" in resolvedSettlement) {
+    return { status: "error", method, reason: resolvedSettlement.reason };
+  }
+  const settlementRate =
+    resolvedSettlement === null ? null : resolvedSettlement.rate;
+  const totalBeforeCashbackAsset =
+    settlementRate === null
+      ? totalBeforeCashbackUSD
+      : totalBeforeCashbackUSD / settlementRate;
+  const settlementCostAsset =
+    totalBeforeCashbackAsset - totalBeforeCashbackUSD;
+
+  const totalUSD = totalBeforeCashbackAsset - effectiveCashbackUSD;
 
   const breakdown: CalculationBreakdown = {
     purchaseCurrency: purchase.currency,
@@ -163,6 +198,10 @@ export function calculateMethod(
     cryptoFeeCostUSD,
     otherFeeLines,
     otherFeesCostUSD,
+    settlementAsset: method.settlementAsset ?? null,
+    settlementRate,
+    totalBeforeCashbackAsset,
+    settlementCostAsset,
     totalBeforeCashbackUSD,
     cashbackBaseUSD,
     cashbackRate: cashback.rate,
@@ -184,13 +223,16 @@ export function compareMethods(
   methods: readonly PaymentMethod[],
   purchase: PurchaseInput,
   exchangeRates: ExchangeRateInput,
+  settlementRates: SettlementRateInput = {},
 ): ComparisonResult {
   const results = methods
     .filter(
       (method) =>
         method.enabled && method.supportedCurrencies.includes(purchase.currency),
     )
-    .map((method) => calculateMethod(method, purchase, exchangeRates));
+    .map((method) =>
+      calculateMethod(method, purchase, exchangeRates, settlementRates),
+    );
 
   const okResults = results.filter(isOkResult);
   const cheapest =

@@ -25,6 +25,12 @@ describe("readPurchaseInputs", () => {
         mastercard: 157.51008064,
         paypay: 157.71524839,
       },
+      settlementRates: {
+        "okx-card": 1,
+        "binance-card": 1,
+        "binance-card-usdt": 1,
+        "binance-card-u": 1,
+      },
     });
   });
 
@@ -34,6 +40,12 @@ describe("readPurchaseInputs", () => {
         currency: "USD",
         amounts: { JPY: 75_000, USD: null },
         exchangeRates: { visa: 160, mastercard: null, paypay: 159 },
+        settlementRates: {
+          "okx-card": 0.9991,
+          "binance-card": null,
+          "binance-card-usdt": 0.9993,
+          "binance-card-u": 0.996442,
+        },
       }),
     );
 
@@ -41,6 +53,12 @@ describe("readPurchaseInputs", () => {
       currency: "USD",
       amounts: { JPY: 75_000, USD: null },
       exchangeRates: { visa: 160, mastercard: null, paypay: 159 },
+      settlementRates: {
+        "okx-card": 0.9991,
+        "binance-card": null,
+        "binance-card-usdt": 0.9993,
+        "binance-card-u": 0.996442,
+      },
     });
   });
 
@@ -50,6 +68,7 @@ describe("readPurchaseInputs", () => {
         currency: "EUR",
         amounts: { JPY: "mucho", USD: 250 },
         exchangeRates: { visa: 170, mastercard: "otro", paypay: null },
+        settlementRates: { "binance-card-u": "mucho", "okx-card": null },
       }),
     );
 
@@ -60,6 +79,12 @@ describe("readPurchaseInputs", () => {
         visa: 170,
         mastercard: 157.51008064,
         paypay: null,
+      },
+      settlementRates: {
+        "okx-card": null,
+        "binance-card": 1,
+        "binance-card-usdt": 1,
+        "binance-card-u": 1,
       },
     });
   });

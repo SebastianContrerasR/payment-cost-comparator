@@ -94,6 +94,29 @@ Reglas de compra:
   (soles convertidos a USD digitales a una tasa editable en la
   fuente, default 3.52). El saldo es USD digital
   unificado: Takenos no especifica si el respaldo es USDT o USDC.
+- Liquidación al pagar (solo Binance Card USDC/USDT/U y OKX Card): la
+  tarjeta convierte el USD de la compra al activo de la billetera a una
+  tasa de mercado vigente al procesar, distinta del `cryptoFee` % y de
+  la conversión de fondeo `USDT → activo`. La tasa canónica es
+  USD por activo (default 1, paridad); el switch de la UI
+  (activo por USD) es solo de visualización. El débito bruto en activo
+  (`totalBeforeCashbackAsset`) es el objetivo de fondeo; la base del
+  cashback no cambia. El resto de métodos liquida a la par.
+- Actualización automática de tasas: botón manual (sin auto-carga ni
+  polling) contra endpoints públicos sin key —spot de Binance
+  (`data-api.binance.vision`: U/USDT, USDC/USDT, USDT/USD), spot de
+  OKX (USDG/USDT, USDT/USD) y cotización P2P de Binance
+  (`bapi/c2c/agent/trade-methods` + `ad-list` PEN/USDT filtrado por
+  los métodos de pago elegidos; sin selección = todos. Como en la web
+  P2P, solo vendedores `merchant` por defecto y el primer anuncio
+  cuyo mínimo/máximo y disponible cubran el monto estimado)—. Un
+  snapshot rellena
+  liquidación, conversiones de fondeo y la fuente Binance P2P de
+  forma consistente; si un venue falla, sus valores quedan intactos.
+  OKX P2P (sin CORS), LigoPay (quote privada), IO y Takenos (sin API
+  pública) siguen manuales. Los inputs manuales quedan como fallback.
+  La selección de métodos P2P de Binance se persiste aparte
+  (`payment-cost-comparator.binance-p2p-methods`), fuera del JSON.
 - El mejor método es el de menor costo neto en PEN (desembolso de su
   mejor ruta menos el cashback valorado a su tipo efectivo, salvo IO
   cuyo cashback en soles no descuenta de la deuda en USD); se destaca
@@ -141,7 +164,9 @@ Reglas de separación:
 - Identificadores, código y commits: inglés.
 - Formatos: `formatUsd` (4 decimales por defecto, como el Excel),
   `formatJpy` (0 decimales), `formatPercent`, `formatRate`.
-- Los servicios/APIs de terceros no se agregan sin pedir permiso.
+- Los servicios/APIs de terceros no se agregan sin pedir permiso. Único
+  permiso vigente: los endpoints públicos de mercado de Binance y OKX
+  listados en la regla de liquidación, solo bajo clic del usuario.
 
 ### Paleta por grupos de columna
 

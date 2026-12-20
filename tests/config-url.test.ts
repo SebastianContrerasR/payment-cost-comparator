@@ -4,7 +4,10 @@ import {
   encodeConfigParam,
   type ConfigParamState,
 } from "../src/utils/configUrl";
-import { mergePurchaseOverride } from "../src/hooks/usePurchaseInputs";
+import {
+  DEFAULT_SETTLEMENT_RATES,
+  mergePurchaseOverride,
+} from "../src/hooks/usePurchaseInputs";
 import { readFundingSettings } from "../src/hooks/useFunding";
 import { parseConfigJson } from "../src/components/ConfigJsonEditor/configJson";
 import paymentMethods from "../src/data/paymentMethods";
@@ -18,6 +21,11 @@ function exampleState(): ConfigParamState {
       visa: 157.710157,
       mastercard: 157.51008064,
       paypay: 157.71524839,
+    },
+    settlementRates: {
+      ...DEFAULT_SETTLEMENT_RATES,
+      "okx-card": 0.9991,
+      "binance-card-u": 0.996442,
     },
     methods: [
       "binance-paypay",
@@ -80,6 +88,7 @@ type DecodedDocument = {
     currency: string;
     amount: number | null;
     exchangeRates: Record<string, number | null>;
+    settlementRates: Record<string, number | null>;
     methods: string[];
   };
   funding: {
@@ -105,6 +114,9 @@ describe("schema compacto de URL", () => {
     expect(document.purchase.currency).toBe("JPY");
     expect(document.purchase.amount).toBe(100000);
     expect(document.purchase.exchangeRates.visa).toBe(157.710157);
+    expect(document.purchase.settlementRates["okx-card"]).toBe(0.9991);
+    expect(document.purchase.settlementRates["binance-card-u"]).toBe(0.996442);
+    expect(document.purchase.settlementRates["binance-card"]).toBe(1);
     expect(document.purchase.methods).toEqual([
       "binance-paypay",
       "okx-card",
@@ -129,6 +141,7 @@ describe("schema compacto de URL", () => {
     const document = decodeConfigParam(encodeConfigParam(exampleState()));
     const parsed = parseConfigJson(JSON.stringify(document), {
       rateKeys: ["visa", "mastercard", "paypay"],
+      settlementRateKeys: Object.keys(DEFAULT_SETTLEMENT_RATES),
       knownMethodIds: paymentMethods.map((method) => method.id),
     });
 
@@ -149,6 +162,7 @@ describe("schema compacto de URL", () => {
         mastercard: 157.51008064,
         paypay: 157.71524839,
       },
+      settlementRates: { ...DEFAULT_SETTLEMENT_RATES },
       methods: paymentMethods
         .filter((method) => method.enabled)
         .map((method) => method.id),
@@ -156,7 +170,7 @@ describe("schema compacto de URL", () => {
     };
 
     const encoded = encodeConfigParam(state);
-    expect(encoded.length).toBeLessThan(80);
+    expect(encoded.length).toBeLessThan(100);
 
     const document = decodeConfigParam(encoded) as DecodedDocument;
     expect(document.purchase.amount).toBe(50000);
@@ -196,6 +210,21 @@ describe("schema compacto de URL", () => {
 
     expect(document.purchase.methods).toEqual([]);
     expect(document.purchase.amount).toBeNull();
+  });
+
+  it("un payload v1 decodifica con liquidaciones por defecto", () => {
+    const document = decodeConfigParam(rawParam(BASE_PAYLOAD)) as DecodedDocument;
+
+    expect(document.purchase.settlementRates).toEqual({
+      ...DEFAULT_SETTLEMENT_RATES,
+    });
+  });
+
+  it("un payload v2 con liquidaciones malformadas se descarta entero", () => {
+    const payload = [...BASE_PAYLOAD, ["d", "d"]];
+    payload[0] = 2;
+
+    expect(decodeConfigParam(rawParam(payload))).toBeNull();
   });
 
   it("los bits por encima de los métodos conocidos se ignoran", () => {
@@ -278,6 +307,7 @@ describe("mergePurchaseOverride", () => {
       currency: "JPY" as const,
       amounts: { JPY: 50000, USD: 500 },
       exchangeRates: { visa: 157.710157, mastercard: 157.51008064 },
+      settlementRates: { ...DEFAULT_SETTLEMENT_RATES },
     };
 
     expect(
@@ -285,11 +315,16 @@ describe("mergePurchaseOverride", () => {
         currency: "USD",
         amount: 750,
         exchangeRates: { visa: 160 },
+        settlementRates: { "binance-card-u": 0.996442 },
       }),
     ).toEqual({
       currency: "USD",
       amounts: { JPY: 50000, USD: 750 },
       exchangeRates: { visa: 160, mastercard: 157.51008064 },
+      settlementRates: {
+        ...DEFAULT_SETTLEMENT_RATES,
+        "binance-card-u": 0.996442,
+      },
     });
   });
 });

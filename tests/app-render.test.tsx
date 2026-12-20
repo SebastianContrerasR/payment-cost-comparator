@@ -232,6 +232,13 @@ describe("InputPanel (compra en USD)", () => {
         paypay: 157.71524839,
       }}
       onExchangeRateChange={() => {}}
+      settlementRates={{
+        "okx-card": 1,
+        "binance-card": 1,
+        "binance-card-usdt": 1,
+        "binance-card-u": 1,
+      }}
+      onSettlementRateChange={() => {}}
     />,
   );
 
@@ -259,6 +266,12 @@ describe("InputPanel (compra en USD)", () => {
   it("explica que el pago en dólares no tiene conversión ni cross-border", () => {
     expect(usdHtml).toContain("sin conversión de divisa");
     expect(usdHtml).toContain("ni comisiones cross-border");
+  });
+
+  it("muestra la liquidación al pagar también en compras en dólares", () => {
+    expect(usdHtml).toContain("Liquidación al pagar (USD → activo)");
+    expect(usdHtml).toContain("USD por activo");
+    expect(usdHtml).toContain("Activo por USD");
   });
 });
 
@@ -423,6 +436,12 @@ describe("App (precedencia URL sobre storage)", () => {
         visa: 157.710157,
         mastercard: 157.51008064,
         paypay: 157.71524839,
+      },
+      settlementRates: {
+        "okx-card": 1,
+        "binance-card": 1,
+        "binance-card-usdt": 1,
+        "binance-card-u": 1,
       },
       methods: ["binance-paypay", "io"],
       fundingSettings: readFundingSettings(),

@@ -1,6 +1,13 @@
 import type { OkCalculationResult } from "../../domain/types";
 import { formatJpy, formatPercent, formatRate, formatUsd } from "../../utils/currency";
 
+function formatAssetAmount(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  }).format(value);
+}
+
 interface CalculationBreakdownProps {
   result: OkCalculationResult;
 }
@@ -92,6 +99,22 @@ export function CalculationBreakdown({
         group="fees"
         variant="divider"
       />
+      {breakdown.settlementAsset !== null && breakdown.settlementRate !== null ? (
+        <>
+          <BreakdownRow
+            label={`Liquidación USD → ${breakdown.settlementAsset} (1 ${breakdown.settlementAsset} = ${formatRate(breakdown.settlementRate)} USD)`}
+            value={`${formatAssetAmount(breakdown.totalBeforeCashbackAsset)} ${breakdown.settlementAsset}`}
+            group="conversion"
+          />
+          {breakdown.settlementCostAsset !== 0 ? (
+            <BreakdownRow
+              label="Costo de liquidación"
+              value={`${breakdown.settlementCostAsset > 0 ? "+" : ""}${formatAssetAmount(breakdown.settlementCostAsset)} ${breakdown.settlementAsset}`}
+              group="conversion"
+            />
+          ) : null}
+        </>
+      ) : null}
       {breakdown.cashbackRate > 0 ? (
         <>
           {breakdown.cashbackBaseUSD !== breakdown.totalBeforeCashbackUSD ? (

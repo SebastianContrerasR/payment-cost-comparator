@@ -1,17 +1,23 @@
 import fundingSources from "../data/fundingSources";
 import paymentMethods from "../data/paymentMethods";
 import { defaultConversionRates } from "../domain/funding";
-import type { ExchangeRateInput, PurchaseCurrency } from "../domain/types";
+import type {
+  ExchangeRateInput,
+  PurchaseCurrency,
+  SettlementRateInput,
+} from "../domain/types";
 import type { FundingSettings } from "../hooks/useFunding";
 import {
   DEFAULT_AMOUNTS,
   DEFAULT_EXCHANGE_RATES,
+  DEFAULT_SETTLEMENT_RATES,
 } from "../hooks/usePurchaseInputs";
 
 export interface ConfigParamState {
   currency: PurchaseCurrency;
   amounts: Record<PurchaseCurrency, number | null>;
   exchangeRates: ExchangeRateInput;
+  settlementRates: SettlementRateInput;
   methods: readonly string[];
   fundingSettings: FundingSettings;
 }
@@ -20,6 +26,7 @@ type DeltaValue = number | null | "d";
 
 const CONVERSION_KEYS = Object.keys(defaultConversionRates());
 const RATE_KEYS = Object.keys(DEFAULT_EXCHANGE_RATES);
+const SETTLEMENT_KEYS = Object.keys(DEFAULT_SETTLEMENT_RATES);
 
 function toDelta(value: number | null, fallback: number | null): DeltaValue {
   return value === fallback ? "d" : value;
@@ -102,8 +109,15 @@ export function encodeConfigParam(state: ConfigParamState): string {
     }
   });
 
+  const settlementDelta = SETTLEMENT_KEYS.map((key) => {
+    const rawValue = state.settlementRates[key];
+    const value =
+      rawValue === undefined ? (DEFAULT_SETTLEMENT_RATES[key] ?? null) : rawValue;
+    return toDelta(value, DEFAULT_SETTLEMENT_RATES[key] ?? null);
+  });
+
   const payload = [
-    1,
+    2,
     state.currency === "USD" ? 1 : 0,
     toDelta(state.amounts.JPY, DEFAULT_AMOUNTS.JPY),
     toDelta(state.amounts.USD, DEFAULT_AMOUNTS.USD),
@@ -116,6 +130,7 @@ export function encodeConfigParam(state: ConfigParamState): string {
     methodsMask,
     fundingDelta,
     conversionDelta,
+    settlementDelta,
   ];
   return encodeBase64Url(JSON.stringify(payload));
 }
@@ -131,10 +146,17 @@ export function decodeConfigParam(param: string): object | null {
   } catch {
     return null;
   }
-  if (!Array.isArray(payload) || payload.length !== 10 || payload[0] !== 1) {
+  if (!Array.isArray(payload)) {
     return null;
   }
-  const [, currencyIndex, jpyAmount, usdAmount, visa, mastercard, paypay, mask, fundingDelta, conversionDelta] =
+  const version = payload[0];
+  if (
+    (version !== 1 && version !== 2) ||
+    payload.length !== (version === 1 ? 10 : 11)
+  ) {
+    return null;
+  }
+  const [, currencyIndex, jpyAmount, usdAmount, visa, mastercard, paypay, mask, fundingDelta, conversionDelta, settlementDeltaRaw] =
     payload as [
       number,
       unknown,
@@ -146,7 +168,12 @@ export function decodeConfigParam(param: string): object | null {
       unknown,
       unknown,
       unknown,
+      unknown,
     ];
+  const settlementDelta: unknown[] =
+    version === 2
+      ? (settlementDeltaRaw as unknown[])
+      : SETTLEMENT_KEYS.map(() => "d");
   if (currencyIndex !== 0 && currencyIndex !== 1) {
     return null;
   }
@@ -169,6 +196,13 @@ export function decodeConfigParam(param: string): object | null {
     return null;
   }
   if (!conversionDelta.every((value) => isDeltaValue(value))) {
+    return null;
+  }
+  if (
+    !Array.isArray(settlementDelta) ||
+    settlementDelta.length !== SETTLEMENT_KEYS.length ||
+    !settlementDelta.every((value) => isDeltaValue(value))
+  ) {
     return null;
   }
 
@@ -230,11 +264,20 @@ export function decodeConfigParam(param: string): object | null {
     );
   });
 
+  const settlementRates: SettlementRateInput = {};
+  SETTLEMENT_KEYS.forEach((key, position) => {
+    settlementRates[key] = fromDelta(
+      settlementDelta[position] as DeltaValue,
+      DEFAULT_SETTLEMENT_RATES[key] ?? null,
+    );
+  });
+
   return {
     purchase: {
       currency,
       amount: amounts[currency],
       exchangeRates,
+      settlementRates,
       methods: paymentMethods
         .filter((_, index) => Math.floor(mask / 2 ** index) % 2 === 1)
         .map((method) => method.id),

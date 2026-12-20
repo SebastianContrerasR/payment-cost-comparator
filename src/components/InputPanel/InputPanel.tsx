@@ -1,9 +1,13 @@
+import { useState } from "react";
 import {
   PURCHASE_CURRENCIES,
   type ExchangeRateInput,
   type PaymentMethod,
   type PurchaseCurrency,
+  type SettlementRateInput,
 } from "../../domain/types";
+import { formatPercent } from "../../utils/currency";
+import type { MarketRefreshState } from "../../utils/marketRates";
 import { MethodPicker } from "./MethodPicker";
 
 interface InputPanelProps {
@@ -18,6 +22,10 @@ interface InputPanelProps {
   onResetMethods: () => void;
   exchangeRates: ExchangeRateInput;
   onExchangeRateChange: (key: string, value: number | null) => void;
+  settlementRates: SettlementRateInput;
+  onSettlementRateChange: (key: string, value: number | null) => void;
+  onRefreshMarketRates?: () => void;
+  marketRefresh?: MarketRefreshState;
 }
 
 const RATE_FIELDS: Array<{
@@ -65,6 +73,7 @@ interface NumericInputProps {
   value: number | null;
   step: string;
   onChange: (value: number | null) => void;
+  readOnly?: boolean;
   externalUrl?: string;
   externalAriaLabel?: string;
 }
@@ -76,6 +85,7 @@ function NumericInput({
   value,
   step,
   onChange,
+  readOnly = false,
   externalUrl,
   externalAriaLabel,
 }: NumericInputProps) {
@@ -104,11 +114,40 @@ function NumericInput({
         value={value ?? ""}
         step={step}
         inputMode="decimal"
+        readOnly={readOnly}
         onChange={(event) => onChange(toNumber(event.target.value))}
       />
       <p className="field-hint">{hint}</p>
     </div>
   );
+}
+
+type SettlementDisplayMode = "usdPerAsset" | "assetPerUsd";
+
+function settlementDisplayValue(
+  canonical: number | null,
+  mode: SettlementDisplayMode,
+): number | null {
+  if (canonical === null) {
+    return null;
+  }
+  if (mode === "usdPerAsset") {
+    return canonical;
+  }
+  return canonical > 0 ? 1 / canonical : null;
+}
+
+function settlementCanonicalValue(
+  display: number | null,
+  mode: SettlementDisplayMode,
+): number | null {
+  if (display === null) {
+    return null;
+  }
+  if (mode === "usdPerAsset") {
+    return display;
+  }
+  return display > 0 ? 1 / display : null;
 }
 
 export function InputPanel({
@@ -123,8 +162,16 @@ export function InputPanel({
   onResetMethods,
   exchangeRates,
   onExchangeRateChange,
+  settlementRates,
+  onSettlementRateChange,
+  onRefreshMarketRates,
+  marketRefresh,
 }: InputPanelProps) {
   const isUsd = currency === "USD";
+  const [settlementMode, setSettlementMode] =
+    useState<SettlementDisplayMode>("usdPerAsset");
+  const [settlementManual, setSettlementManual] = useState(false);
+  const settlementMethods = methods.filter((method) => method.settlementAsset);
 
   return (
     <section className="card" aria-labelledby="input-panel-title">
@@ -239,6 +286,135 @@ export function InputPanel({
                 </div>
               </section>
             )}
+
+            <section
+              className="input-section"
+              aria-labelledby="settlement-section-title"
+            >
+              <div className="input-section-head">
+                <h3 id="settlement-section-title" className="input-section-title">
+                  Liquidación al pagar (USD → activo)
+                </h3>
+                <p className="input-section-subtitle">
+                  Cotización del activo al debitar la tarjeta, además del
+                  fee cripto ya configurado
+                </p>
+              </div>
+              <div className="input-grid input-grid--rates">
+                <div className="field">
+                  <span className="field-label">Formato de tasa</span>
+                  <div
+                    className="currency-toggle"
+                    role="group"
+                    aria-label="Formato de la tasa de liquidación"
+                  >
+                    <button
+                      type="button"
+                      className={`currency-option${
+                        settlementMode === "usdPerAsset" ? " is-active" : ""
+                      }`}
+                      aria-pressed={settlementMode === "usdPerAsset"}
+                      onClick={() => setSettlementMode("usdPerAsset")}
+                    >
+                      USD por activo
+                    </button>
+                    <button
+                      type="button"
+                      className={`currency-option${
+                        settlementMode === "assetPerUsd" ? " is-active" : ""
+                      }`}
+                      aria-pressed={settlementMode === "assetPerUsd"}
+                      onClick={() => setSettlementMode("assetPerUsd")}
+                    >
+                      Activo por USD
+                    </button>
+                  </div>
+                  <p className="field-hint">
+                    {settlementMode === "usdPerAsset"
+                      ? "USD por 1 unidad del activo; menor que 1 encarece el débito"
+                      : "Unidades del activo por 1 USD; mayor que 1 encarece el débito"}
+                  </p>
+                </div>
+                {onRefreshMarketRates ? (
+                  <div className="field">
+                    <span className="field-label">Precios de mercado</span>
+                    <button
+                      type="button"
+                      className="column-picker-button"
+                      onClick={onRefreshMarketRates}
+                      disabled={marketRefresh?.loading ?? false}
+                    >
+                      {marketRefresh?.loading
+                        ? "Actualizando…"
+                        : "Actualizar tasas"}
+                    </button>
+                    <p className="field-hint">
+                      {marketRefresh?.updatedAt
+                        ? `Actualizado ${new Date(
+                            marketRefresh.updatedAt,
+                          ).toLocaleString("es-PE")}`
+                        : "Sin actualización en esta sesión: valores de referencia"}
+                    </p>
+                    {marketRefresh?.message ? (
+                      <p className="field-hint" role="alert">
+                        {marketRefresh.message}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="field">
+                  <span className="field-label">Edición manual</span>
+                  <button
+                    type="button"
+                    className="column-picker-button"
+                    aria-pressed={settlementManual}
+                    onClick={() => setSettlementManual((v) => !v)}
+                  >
+                    {settlementManual
+                      ? "Ocultar edición manual"
+                      : "Editar manualmente"}
+                  </button>
+                  <p className="field-hint">
+                    Respaldo si la cotización automática no coincide con la
+                    aplicada por la tarjeta
+                  </p>
+                </div>
+              </div>
+              <div className="input-grid input-grid--rates">
+                {settlementMethods.map((method) => {
+                  const asset = method.settlementAsset ?? "";
+                  const canonical = settlementRates[method.id] ?? 1;
+                  const deviation =
+                    canonical !== null && canonical > 0 && canonical !== 1
+                      ? ` · Desviación ${formatPercent(1 / canonical - 1, 2)}`
+                      : "";
+                  return (
+                    <NumericInput
+                      key={method.id}
+                      id={`settlement-rate-${method.id}`}
+                      label={method.name}
+                      hint={
+                        settlementMode === "usdPerAsset"
+                          ? `USD por 1 ${asset} al liquidar${deviation}`
+                          : `${asset} por 1 USD al liquidar${deviation}`
+                      }
+                      value={settlementDisplayValue(
+                        canonical,
+                        settlementMode,
+                      )}
+                      step="0.000001"
+                      readOnly={!settlementManual}
+                      onChange={(value) =>
+                        onSettlementRateChange(
+                          method.id,
+                          settlementCanonicalValue(value, settlementMode),
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </section>
       </div>
     </section>
   );

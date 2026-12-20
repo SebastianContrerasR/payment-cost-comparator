@@ -1,11 +1,20 @@
+import { useState } from "react";
 import type {
   FundingModel,
   FundingSourceView,
 } from "../../hooks/useFunding";
 import { formatPercent } from "../../utils/currency";
+import {
+  BINANCE_P2P_PAYMENT_METHODS,
+  type MarketRefreshState,
+} from "../../utils/marketRates";
 
 interface FundingInputsProps {
   model: FundingModel;
+  onRefreshMarketRates?: () => void;
+  marketRefresh?: MarketRefreshState;
+  binanceP2pMethods?: readonly string[];
+  onBinanceP2pMethodsChange?: (methods: string[]) => void;
 }
 
 function toNumber(value: string): number | null {
@@ -94,7 +103,14 @@ function SourceRow({
   );
 }
 
-export function FundingInputs({ model }: FundingInputsProps) {
+export function FundingInputs({
+  model,
+  onRefreshMarketRates,
+  marketRefresh,
+  binanceP2pMethods = [],
+  onBinanceP2pMethodsChange,
+}: FundingInputsProps) {
+  const [conversionManual, setConversionManual] = useState(false);
   return (
     <section className="card funding-card" aria-labelledby="funding-inputs-title">
       <div className="card-head">
@@ -105,9 +121,72 @@ export function FundingInputs({ model }: FundingInputsProps) {
           Tasas y comisiones de las fuentes que consiguen el saldo de cada
           tarjeta, y conversiones de activo. Se revisan una vez al mes.
         </p>
+        {onRefreshMarketRates ? (
+          <>
+            <button
+              type="button"
+              className="column-picker-button"
+              onClick={onRefreshMarketRates}
+              disabled={marketRefresh?.loading ?? false}
+            >
+              {marketRefresh?.loading
+                ? "Actualizando…"
+                : "Actualizar tasas de mercado"}
+            </button>
+            <p className="field-hint">
+              {marketRefresh?.updatedAt
+                ? `Precios de Binance/OKX actualizados ${new Date(
+                    marketRefresh.updatedAt,
+                  ).toLocaleString("es-PE")}`
+                : "Actualiza también la liquidación al pagar y Binance P2P"}
+            </p>
+            {marketRefresh?.message ? (
+              <p className="field-hint" role="alert">
+                {marketRefresh.message}
+              </p>
+            ) : null}
+          </>
+        ) : null}
       </div>
 
       <h3 className="funding-subtitle">Fuentes de adquisición</h3>
+          {onBinanceP2pMethodsChange ? (
+            <div className="p2p-method-picker">
+              <p className="field-hint">
+                Binance P2P · métodos de pago (sin selección = mejor precio
+                entre todos):
+              </p>
+              <div
+                className="p2p-method-chips"
+                role="group"
+                aria-label="Métodos de pago de Binance P2P para la cotización"
+              >
+                {BINANCE_P2P_PAYMENT_METHODS.map((method) => {
+                  const checked = binanceP2pMethods.includes(
+                    method.identifier,
+                  );
+                  return (
+                    <label key={method.identifier} className="p2p-method-chip">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(event) =>
+                          onBinanceP2pMethodsChange(
+                            event.target.checked
+                              ? [...binanceP2pMethods, method.identifier]
+                              : binanceP2pMethods.filter(
+                                  (selected) => selected !== method.identifier,
+                                ),
+                          )
+                        }
+                      />
+                      <span>{method.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <div className="funding-list">
             {model.sourceViews.map((source) => (
               <SourceRow
@@ -125,6 +204,16 @@ export function FundingInputs({ model }: FundingInputsProps) {
             Tasa efectiva: unidades del activo destino que recibes por 1 USDT. Si
             es menor que 1, la diferencia es el costo de convertir.
           </p>
+          <button
+            type="button"
+            className="column-picker-button"
+            aria-pressed={conversionManual}
+            onClick={() => setConversionManual((v) => !v)}
+          >
+            {conversionManual
+              ? "Ocultar edición manual"
+              : "Editar manualmente"}
+          </button>
           <div className="funding-list">
             {model.conversionViews.map((view) => (
               <div className="funding-row funding-row--conversion" key={view.key}>
@@ -149,6 +238,7 @@ export function FundingInputs({ model }: FundingInputsProps) {
                     inputMode="decimal"
                     step="0.000001"
                     value={view.rate ?? ""}
+                    readOnly={!conversionManual}
                     aria-label={`Tasa de conversión de ${view.fromAsset} a ${view.toAsset} en ${view.platformLabel}`}
                     onChange={(event) =>
                       model.setConversionRate(view.key, toNumber(event.target.value))

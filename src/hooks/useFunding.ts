@@ -249,7 +249,7 @@ export function useFunding(
         isCreditCard: result.method.isCreditCard ?? false,
         account: requirement.account,
         asset: requirement.asset,
-        targetAmount: result.breakdown.totalBeforeCashbackUSD,
+        targetAmount: result.breakdown.totalBeforeCashbackAsset,
         cashbackAmount: result.breakdown.effectiveCashbackUSD,
         cashbackAsset: result.method.cashback.currency || "USD",
         cashbackDiscountInNet:

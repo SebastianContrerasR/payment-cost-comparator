@@ -13,13 +13,25 @@ import {
 import type {
   Asset,
   CalculationResult,
+  FieldSource,
   FundingCalculation,
   FundingRoute,
   FundingSummary,
   NetworkQuote,
+  ProvenanceMap,
 } from "../domain/types";
+import {
+  markProvenance,
+  readProvenanceMap,
+  writeProvenanceMap,
+} from "../utils/provenance";
 
 const STORAGE_KEY = "payment-cost-comparator.funding";
+const PROVENANCE_STORAGE_KEY = "payment-cost-comparator.funding-provenance";
+const FUNDING_PROVENANCE_KEYS = [
+  ...fundingSources.map((source) => source.id),
+  ...Object.keys(defaultConversionRates()),
+];
 
 export interface FundingSettings {
   rates: Record<string, number | null>;
@@ -80,12 +92,13 @@ export interface FundingModel {
   lowestDisbursementMethodId: string | null;
   byMethodId: Record<string, FundingSummary>;
   methodsWithoutRoute: string[];
-  setSourceRate: (sourceId: string, value: number | null) => void;
+  provenance: ProvenanceMap;
+  setSourceRate: (sourceId: string, value: number | null, source?: FieldSource) => void;
   setSourceFee: (sourceId: string, value: number | null) => void;
   toggleSource: (sourceId: string) => void;
   toggleRoute: (routeId: string) => void;
   setNetworkOverride: (routeId: string, networkId: string | null) => void;
-  setConversionRate: (key: string, value: number | null) => void;
+  setConversionRate: (key: string, value: number | null, source?: FieldSource) => void;
   applySettings: (update: Partial<FundingSettings>) => void;
 }
 
@@ -203,6 +216,16 @@ export function mergeFundingOverride(
   };
 }
 
+export function readFundingProvenance(
+  manualKeys: readonly string[] = [],
+): ProvenanceMap {
+  return readProvenanceMap(
+    PROVENANCE_STORAGE_KEY,
+    FUNDING_PROVENANCE_KEYS,
+    manualKeys,
+  );
+}
+
 export function useFunding(
   results: CalculationResult[],
   initialOverride?: FundingSettingsOverride | null,
@@ -212,6 +235,19 @@ export function useFunding(
     return initialOverride ? mergeFundingOverride(base, initialOverride) : base;
   });
 
+  const [provenance, setProvenance] = useState<ProvenanceMap>(() =>
+    readProvenanceMap(
+      PROVENANCE_STORAGE_KEY,
+      FUNDING_PROVENANCE_KEYS,
+      initialOverride
+        ? [
+            ...Object.keys(initialOverride.rates),
+            ...Object.keys(initialOverride.conversionRates),
+          ]
+        : [],
+    ),
+  );
+
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -219,6 +255,10 @@ export function useFunding(
       return;
     }
   }, [settings]);
+
+  useEffect(() => {
+    writeProvenanceMap(PROVENANCE_STORAGE_KEY, provenance);
+  }, [provenance]);
 
   const resultByMethodId = useMemo(() => {
     const map = new Map<
@@ -527,11 +567,14 @@ export function useFunding(
   );
 
   const setSourceRate = useCallback(
-    (sourceId: string, value: number | null) => {
+    (sourceId: string, value: number | null, source: FieldSource = "manual") => {
       update((previous) => ({
         ...previous,
         rates: { ...previous.rates, [sourceId]: value },
       }));
+      setProvenance((previous) =>
+        markProvenance(previous, [sourceId], source),
+      );
     },
     [update],
   );
@@ -573,11 +616,12 @@ export function useFunding(
   );
 
   const setConversionRate = useCallback(
-    (key: string, value: number | null) => {
+    (key: string, value: number | null, source: FieldSource = "manual") => {
       update((previous) => ({
         ...previous,
         conversionRates: { ...previous.conversionRates, [key]: value },
       }));
+      setProvenance((previous) => markProvenance(previous, [key], source));
     },
     [update],
   );
@@ -594,6 +638,16 @@ export function useFunding(
 
   const applySettings = useCallback((update: Partial<FundingSettings>) => {
     setSettings((previous) => ({ ...previous, ...update }));
+    setProvenance((previous) =>
+      markProvenance(
+        previous,
+        [
+          ...Object.keys(update.rates ?? {}),
+          ...Object.keys(update.conversionRates ?? {}),
+        ],
+        "manual",
+      ),
+    );
   }, []);
 
   return {
@@ -605,6 +659,7 @@ export function useFunding(
     lowestDisbursementMethodId,
     byMethodId,
     methodsWithoutRoute,
+    provenance,
     setSourceRate,
     setSourceFee,
     toggleSource,

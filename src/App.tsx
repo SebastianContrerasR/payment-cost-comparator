@@ -113,6 +113,7 @@ export default function App() {
     amounts,
     exchangeRates,
     settlementRates,
+    provenance,
     setCurrency,
     setAmount,
     setExchangeRate,
@@ -237,16 +238,16 @@ export default function App() {
       binanceP2pAmountUsdt,
     });
     if (Object.keys(update.settlementRates).length > 0) {
-      setSettlementRates(update.settlementRates);
+      setSettlementRates(update.settlementRates, "auto");
     }
     for (const [key, value] of Object.entries(update.conversionRates)) {
-      funding.setConversionRate(key, value);
+      funding.setConversionRate(key, value, "auto");
     }
     for (const [key, value] of Object.entries(update.sourceRates)) {
-      funding.setSourceRate(key, value);
+      funding.setSourceRate(key, value, "auto");
     }
     for (const [key, value] of Object.entries(update.exchangeRates)) {
-      setExchangeRate(key, value);
+      setExchangeRate(key, value, "auto");
     }
     const hasAnyUpdate =
       Object.keys(update.settlementRates).length > 0 ||
@@ -518,6 +519,8 @@ export default function App() {
               exchangeRates={exchangeRates}
               onExchangeRateChange={setExchangeRate}
               settlementRates={settlementRates}
+              exchangeProvenance={provenance}
+              settlementProvenance={provenance}
               onSettlementRateChange={setSettlementRate}
               onRefreshMarketRates={() => void handleRefreshMarketRates()}
               marketRefresh={marketRefresh}

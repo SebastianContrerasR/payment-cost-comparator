@@ -84,6 +84,15 @@ export type ExchangeRateInput = Record<string, number | null>;
 
 export type SettlementRateInput = Record<string, number | null>;
 
+export type FieldSource = "auto" | "manual" | "default";
+
+export interface FieldProvenance {
+  source: FieldSource;
+  updatedAt: number | null;
+}
+
+export type ProvenanceMap = Record<string, FieldProvenance>;
+
 export interface OtherFeeLine {
   rule: FeeRule;
 

@@ -588,6 +588,11 @@ code {
   background: var(--warning-bg);
 }
 
+.field-input--auto {
+  border-color: var(--group-conversion-accent);
+  background: var(--group-conversion-bg);
+}
+
 .field-hint {
   margin: 0;
   font-size: 12px;

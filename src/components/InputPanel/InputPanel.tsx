@@ -3,6 +3,7 @@ import {
   PURCHASE_CURRENCIES,
   type ExchangeRateInput,
   type PaymentMethod,
+  type ProvenanceMap,
   type PurchaseCurrency,
   type SettlementRateInput,
 } from "../../domain/types";
@@ -23,6 +24,8 @@ interface InputPanelProps {
   exchangeRates: ExchangeRateInput;
   onExchangeRateChange: (key: string, value: number | null) => void;
   settlementRates: SettlementRateInput;
+  exchangeProvenance?: ProvenanceMap;
+  settlementProvenance?: ProvenanceMap;
   onSettlementRateChange: (key: string, value: number | null) => void;
   onRefreshMarketRates?: () => void;
   marketRefresh?: MarketRefreshState;
@@ -74,6 +77,7 @@ interface NumericInputProps {
   step: string;
   onChange: (value: number | null) => void;
   readOnly?: boolean;
+  auto?: boolean;
   externalUrl?: string;
   externalAriaLabel?: string;
 }
@@ -86,6 +90,7 @@ function NumericInput({
   step,
   onChange,
   readOnly = false,
+  auto = false,
   externalUrl,
   externalAriaLabel,
 }: NumericInputProps) {
@@ -108,7 +113,9 @@ function NumericInput({
         )}
       </label>
       <input
-        className={`field-input${value === null ? " field-input-empty" : ""}`}
+        className={`field-input${value === null ? " field-input-empty" : ""}${
+          auto ? " field-input--auto" : ""
+        }`}
         id={id}
         type="number"
         value={value ?? ""}
@@ -163,6 +170,8 @@ export function InputPanel({
   exchangeRates,
   onExchangeRateChange,
   settlementRates,
+  exchangeProvenance,
+  settlementProvenance,
   onSettlementRateChange,
   onRefreshMarketRates,
   marketRefresh,
@@ -300,7 +309,14 @@ export function InputPanel({
                       key={field.key}
                       id={`exchange-rate-${field.key}`}
                       label={field.label}
-                      hint={RATE_HINT}
+                      hint={
+                        exchangeProvenance?.[field.key]?.source === "auto"
+                          ? `${RATE_HINT} · automático`
+                          : RATE_HINT
+                      }
+                      auto={
+                        exchangeProvenance?.[field.key]?.source === "auto"
+                      }
                       value={exchangeRates[field.key] ?? null}
                       step="0.0001"
                       onChange={(value) =>
@@ -392,6 +408,9 @@ export function InputPanel({
                     canonical !== null && canonical > 0 && canonical !== 1
                       ? ` · Desviación ${formatPercent(1 / canonical - 1, 2)}`
                       : "";
+                  const isAuto =
+                    settlementProvenance?.[method.id]?.source === "auto";
+                  const autoSuffix = isAuto ? " · automático" : "";
                   return (
                     <NumericInput
                       key={method.id}
@@ -399,9 +418,10 @@ export function InputPanel({
                       label={method.name}
                       hint={
                         settlementMode === "usdPerAsset"
-                          ? `USD por 1 ${asset} al liquidar${deviation}`
-                          : `${asset} por 1 USD al liquidar${deviation}`
+                          ? `USD por 1 ${asset} al liquidar${deviation}${autoSuffix}`
+                          : `${asset} por 1 USD al liquidar${deviation}${autoSuffix}`
                       }
+                      auto={isAuto}
                       value={settlementDisplayValue(
                         canonical,
                         settlementMode,

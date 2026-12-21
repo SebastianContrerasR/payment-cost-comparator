@@ -239,6 +239,10 @@ describe("InputPanel (compra en USD)", () => {
         "binance-card-u": 1,
       }}
       onSettlementRateChange={() => {}}
+      exchangeProvenance={{ visa: { source: "auto", updatedAt: 1 } }}
+      settlementProvenance={{
+        "binance-card-u": { source: "auto", updatedAt: 1 },
+      }}
     />,
   );
 
@@ -272,6 +276,11 @@ describe("InputPanel (compra en USD)", () => {
     expect(usdHtml).toContain("Liquidación al pagar (USD → activo)");
     expect(usdHtml).toContain("USD por activo");
     expect(usdHtml).toContain("Activo por USD");
+  });
+
+  it("resalta los inputs obtenidos automáticamente", () => {
+    expect(usdHtml).toContain("field-input--auto");
+    expect(usdHtml).toContain("automático");
   });
 });
 

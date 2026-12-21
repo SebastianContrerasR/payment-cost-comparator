@@ -22,11 +22,13 @@ function toNumber(value: string): number | null {
 
 function SourceRow({
   source,
+  rateAuto = false,
   onRateChange,
   onFeeChange,
   onToggle,
 }: {
   source: FundingSourceView;
+  rateAuto?: boolean;
   onRateChange: (value: number | null) => void;
   onFeeChange: (value: number | null) => void;
   onToggle: () => void;
@@ -49,11 +51,12 @@ function SourceRow({
         <input
           className={`field-input${
             source.penPerUsdt === null ? " field-input-empty" : ""
-          }`}
+          }${rateAuto ? " field-input--auto" : ""}`}
           type="number"
           inputMode="decimal"
           step="0.0001"
           value={source.penPerUsdt ?? ""}
+          title={rateAuto ? "Automático" : undefined}
           aria-label={`Cambio de ${source.label}`}
           onChange={(event) => onRateChange(toNumber(event.target.value))}
         />
@@ -159,6 +162,7 @@ export function FundingInputs({
               <SourceRow
                 key={source.id}
                 source={source}
+                rateAuto={model.provenance[source.id]?.source === "auto"}
                 onRateChange={(value) => model.setSourceRate(source.id, value)}
                 onFeeChange={(value) => model.setSourceFee(source.id, value)}
                 onToggle={() => model.toggleSource(source.id)}
@@ -194,12 +198,19 @@ export function FundingInputs({
                       Costo implícito {formatPercent(1 - view.rate, 2)}
                     </span>
                   ) : null}
+                  {model.provenance[view.key]?.source === "auto" ? (
+                    <span className="cell-sub">Automático</span>
+                  ) : null}
                 </div>
                 <label className="funding-field">
                   <span>{`${view.toAsset} por USDT`}</span>
                   <input
                     className={`field-input${
                       view.rate === null ? " field-input-empty" : ""
+                    }${
+                      model.provenance[view.key]?.source === "auto"
+                        ? " field-input--auto"
+                        : ""
                     }`}
                     type="number"
                     inputMode="decimal"

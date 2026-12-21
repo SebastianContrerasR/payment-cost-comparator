@@ -122,6 +122,13 @@ Reglas de compra:
   pública) siguen manuales. Los inputs manuales quedan como fallback.
   La selección de métodos P2P de Binance se persiste aparte
   (`payment-cost-comparator.binance-p2p-methods`), fuera del JSON.
+  El botón de actualización es único y vive sobre la sección
+  «Tipo de cambio» (con su feedback inline); no hay auto-run al
+  abrir. Cada campo automático recuerda su procedencia
+  (`auto`/`manual`/`default`, persistida aparte) y se resalta
+  visualmente cuando su valor vino del botón; editarlo a mano
+  quita la marca. Los valores de un enlace compartido parten como
+  manuales.
 - El mejor método es el de menor costo neto en PEN (desembolso de su
   mejor ruta menos el cashback valorado a su tipo efectivo, salvo IO
   cuyo cashback en soles no descuenta de la deuda en USD); se destaca

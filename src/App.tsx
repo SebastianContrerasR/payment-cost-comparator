@@ -113,6 +113,7 @@ export default function App() {
     amounts,
     exchangeRates,
     settlementRates,
+    provenance,
     setCurrency,
     setAmount,
     setExchangeRate,
@@ -237,18 +238,22 @@ export default function App() {
       binanceP2pAmountUsdt,
     });
     if (Object.keys(update.settlementRates).length > 0) {
-      setSettlementRates(update.settlementRates);
+      setSettlementRates(update.settlementRates, "auto");
     }
     for (const [key, value] of Object.entries(update.conversionRates)) {
-      funding.setConversionRate(key, value);
+      funding.setConversionRate(key, value, "auto");
     }
     for (const [key, value] of Object.entries(update.sourceRates)) {
-      funding.setSourceRate(key, value);
+      funding.setSourceRate(key, value, "auto");
+    }
+    for (const [key, value] of Object.entries(update.exchangeRates)) {
+      setExchangeRate(key, value, "auto");
     }
     const hasAnyUpdate =
       Object.keys(update.settlementRates).length > 0 ||
       Object.keys(update.conversionRates).length > 0 ||
-      Object.keys(update.sourceRates).length > 0;
+      Object.keys(update.sourceRates).length > 0 ||
+      Object.keys(update.exchangeRates).length > 0;
     const updatedAt = hasAnyUpdate ? Date.now() : null;
     if (updatedAt !== null) {
       try {
@@ -264,7 +269,13 @@ export default function App() {
           ? `No se pudo actualizar: ${update.errors.join(", ")}. Tus valores actuales se mantienen.`
           : null,
     }));
-  }, [binanceP2pMethods, funding, results, setSettlementRates]);
+  }, [
+    binanceP2pMethods,
+    funding,
+    results,
+    setExchangeRate,
+    setSettlementRates,
+  ]);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -508,6 +519,8 @@ export default function App() {
               exchangeRates={exchangeRates}
               onExchangeRateChange={setExchangeRate}
               settlementRates={settlementRates}
+              exchangeProvenance={provenance}
+              settlementProvenance={provenance}
               onSettlementRateChange={setSettlementRate}
               onRefreshMarketRates={() => void handleRefreshMarketRates()}
               marketRefresh={marketRefresh}
@@ -515,8 +528,6 @@ export default function App() {
 
             <FundingInputs
               model={funding}
-              onRefreshMarketRates={() => void handleRefreshMarketRates()}
-              marketRefresh={marketRefresh}
               binanceP2pMethods={binanceP2pMethods}
               onBinanceP2pMethodsChange={setBinanceP2pMethods}
             />

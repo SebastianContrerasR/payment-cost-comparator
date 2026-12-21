@@ -1,4 +1,7 @@
-import type { SettlementRateInput } from "../domain/types";
+import type {
+  ExchangeRateInput,
+  SettlementRateInput,
+} from "../domain/types";
 
 export interface MarketRefreshState {
   loading: boolean;
@@ -10,11 +13,14 @@ export interface MarketRateUpdate {
   settlementRates: SettlementRateInput;
   conversionRates: Record<string, number>;
   sourceRates: Record<string, number>;
+  exchangeRates: ExchangeRateInput;
   errors: string[];
 }
 
 const BINANCE_TICKERS_URL =
   "https://data-api.binance.vision/api/v3/ticker/price?symbols=%5B%22UUSDT%22,%22USDCUSDT%22,%22USDTUSD%22%5D";
+const NETWORK_RATES_SNAPSHOT_URL =
+  "https://raw.githubusercontent.com/SebastianContrerasR/payment-cost-comparator/network-rates-data/network-rates.json";
 export const BINANCE_P2P_PAYMENT_METHODS: Array<{
   identifier: string;
   label: string;
@@ -145,6 +151,46 @@ export function parseBinanceP2pBestMerchantPrice(
   return null;
 }
 
+export function parseNetworkRatesSnapshot(
+  payload: unknown,
+  now: Date = new Date(),
+): ExchangeRateInput {
+  if (!isRecord(payload) || !isRecord(payload.rates)) {
+    return {};
+  }
+  if (
+    payload.spendCurrency !== undefined &&
+    payload.spendCurrency !== "JPY"
+  ) {
+    return {};
+  }
+  if (
+    payload.billingCurrency !== undefined &&
+    payload.billingCurrency !== "USD"
+  ) {
+    return {};
+  }
+  const result: ExchangeRateInput = {};
+  for (const key of ["visa", "mastercard"] as const) {
+    const entry: unknown = payload.rates[key];
+    if (!isRecord(entry)) {
+      continue;
+    }
+    const rate = positiveNumber(entry.jpyPerUsd);
+    const dateValue = typeof entry.date === "string" ? entry.date : null;
+    const parsedDate = dateValue === null ? null : Date.parse(dateValue);
+    if (rate === null || parsedDate === null || !Number.isFinite(parsedDate)) {
+      continue;
+    }
+    const ageDays = (now.getTime() - parsedDate) / 86_400_000;
+    if (ageDays < -1 || ageDays > 7) {
+      continue;
+    }
+    result[key] = rate;
+  }
+  return result;
+}
+
 async function fetchJson(
   fetchFn: typeof fetch,
   url: string,
@@ -167,6 +213,7 @@ export async function fetchMarketRateUpdate(
     settlementRates: {},
     conversionRates: {},
     sourceRates: {},
+    exchangeRates: {},
     errors: [],
   };
 
@@ -228,6 +275,21 @@ export async function fetchMarketRateUpdate(
     update.sourceRates["binance-p2p"] = price;
   } catch {
     update.errors.push("Binance P2P");
+  }
+
+  try {
+    const exchangeRates = parseNetworkRatesSnapshot(
+      await fetchJson(
+        fetchFn,
+        `${NETWORK_RATES_SNAPSHOT_URL}?t=${Date.now()}`,
+      ),
+    );
+    if (Object.keys(exchangeRates).length === 0) {
+      throw new Error("Snapshot de tasas de red vacío o vencido");
+    }
+    update.exchangeRates = exchangeRates;
+  } catch {
+    update.errors.push("Tasas de red (snapshot)");
   }
 
   return update;

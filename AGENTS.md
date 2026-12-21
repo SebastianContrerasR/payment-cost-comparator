@@ -109,14 +109,26 @@ Reglas de compra:
   (`bapi/c2c/agent/trade-methods` + `ad-list` PEN/USDT filtrado por
   los métodos de pago elegidos; sin selección = todos. Como en la web
   P2P, solo vendedores `merchant` por defecto y el primer anuncio
-  cuyo mínimo/máximo y disponible cubran el monto estimado)—. Un
-  snapshot rellena
+  cuyo mínimo/máximo y disponible cubran el monto estimado)—. Las
+  tasas Visa/Mastercard JPY→USD vienen de un snapshot diario
+  publicado por el workflow `network-rates` con `curl_cffi`
+  server-side (los endpoints de las calculadoras tienen bot
+  protection y sin CORS) en la rama de datos `network-rates-data`
+  (nunca en `main`); la app lo lee vía RAW de GitHub sin
+  redeploys diarios. Un snapshot rellena
   liquidación, conversiones de fondeo y la fuente Binance P2P de
   forma consistente; si un venue falla, sus valores quedan intactos.
   OKX P2P (sin CORS), LigoPay (quote privada), IO y Takenos (sin API
   pública) siguen manuales. Los inputs manuales quedan como fallback.
   La selección de métodos P2P de Binance se persiste aparte
   (`payment-cost-comparator.binance-p2p-methods`), fuera del JSON.
+  El botón de actualización es único y vive sobre la sección
+  «Tipo de cambio» (con su feedback inline); no hay auto-run al
+  abrir. Cada campo automático recuerda su procedencia
+  (`auto`/`manual`/`default`, persistida aparte) y se resalta
+  visualmente cuando su valor vino del botón; editarlo a mano
+  quita la marca. Los valores de un enlace compartido parten como
+  manuales.
 - El mejor método es el de menor costo neto en PEN (desembolso de su
   mejor ruta menos el cashback valorado a su tipo efectivo, salvo IO
   cuyo cashback en soles no descuenta de la deuda en USD); se destaca

@@ -588,10 +588,22 @@ code {
   background: var(--warning-bg);
 }
 
+.field-input--auto {
+  border-color: var(--group-conversion-accent);
+  background: var(--group-conversion-bg);
+}
+
 .field-hint {
   margin: 0;
   font-size: 12px;
   color: var(--text-muted);
+}
+
+.market-refresh-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
 }
 
 .currency-toggle {

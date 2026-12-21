@@ -4,15 +4,10 @@ import type {
   FundingSourceView,
 } from "../../hooks/useFunding";
 import { formatPercent } from "../../utils/currency";
-import {
-  BINANCE_P2P_PAYMENT_METHODS,
-  type MarketRefreshState,
-} from "../../utils/marketRates";
+import { BINANCE_P2P_PAYMENT_METHODS } from "../../utils/marketRates";
 
 interface FundingInputsProps {
   model: FundingModel;
-  onRefreshMarketRates?: () => void;
-  marketRefresh?: MarketRefreshState;
   binanceP2pMethods?: readonly string[];
   onBinanceP2pMethodsChange?: (methods: string[]) => void;
 }
@@ -27,11 +22,13 @@ function toNumber(value: string): number | null {
 
 function SourceRow({
   source,
+  rateAuto = false,
   onRateChange,
   onFeeChange,
   onToggle,
 }: {
   source: FundingSourceView;
+  rateAuto?: boolean;
   onRateChange: (value: number | null) => void;
   onFeeChange: (value: number | null) => void;
   onToggle: () => void;
@@ -54,11 +51,12 @@ function SourceRow({
         <input
           className={`field-input${
             source.penPerUsdt === null ? " field-input-empty" : ""
-          }`}
+          }${rateAuto ? " field-input--auto" : ""}`}
           type="number"
           inputMode="decimal"
           step="0.0001"
           value={source.penPerUsdt ?? ""}
+          title={rateAuto ? "Automático" : undefined}
           aria-label={`Cambio de ${source.label}`}
           onChange={(event) => onRateChange(toNumber(event.target.value))}
         />
@@ -105,8 +103,6 @@ function SourceRow({
 
 export function FundingInputs({
   model,
-  onRefreshMarketRates,
-  marketRefresh,
   binanceP2pMethods = [],
   onBinanceP2pMethodsChange,
 }: FundingInputsProps) {
@@ -121,32 +117,6 @@ export function FundingInputs({
           Tasas y comisiones de las fuentes que consiguen el saldo de cada
           tarjeta, y conversiones de activo. Se revisan una vez al mes.
         </p>
-        {onRefreshMarketRates ? (
-          <>
-            <button
-              type="button"
-              className="column-picker-button"
-              onClick={onRefreshMarketRates}
-              disabled={marketRefresh?.loading ?? false}
-            >
-              {marketRefresh?.loading
-                ? "Actualizando…"
-                : "Actualizar tasas de mercado"}
-            </button>
-            <p className="field-hint">
-              {marketRefresh?.updatedAt
-                ? `Precios de Binance/OKX actualizados ${new Date(
-                    marketRefresh.updatedAt,
-                  ).toLocaleString("es-PE")}`
-                : "Actualiza también la liquidación al pagar y Binance P2P"}
-            </p>
-            {marketRefresh?.message ? (
-              <p className="field-hint" role="alert">
-                {marketRefresh.message}
-              </p>
-            ) : null}
-          </>
-        ) : null}
       </div>
 
       <h3 className="funding-subtitle">Fuentes de adquisición</h3>
@@ -192,6 +162,7 @@ export function FundingInputs({
               <SourceRow
                 key={source.id}
                 source={source}
+                rateAuto={model.provenance[source.id]?.source === "auto"}
                 onRateChange={(value) => model.setSourceRate(source.id, value)}
                 onFeeChange={(value) => model.setSourceFee(source.id, value)}
                 onToggle={() => model.toggleSource(source.id)}
@@ -227,12 +198,19 @@ export function FundingInputs({
                       Costo implícito {formatPercent(1 - view.rate, 2)}
                     </span>
                   ) : null}
+                  {model.provenance[view.key]?.source === "auto" ? (
+                    <span className="cell-sub">Automático</span>
+                  ) : null}
                 </div>
                 <label className="funding-field">
                   <span>{`${view.toAsset} por USDT`}</span>
                   <input
                     className={`field-input${
                       view.rate === null ? " field-input-empty" : ""
+                    }${
+                      model.provenance[view.key]?.source === "auto"
+                        ? " field-input--auto"
+                        : ""
                     }`}
                     type="number"
                     inputMode="decimal"

@@ -3,6 +3,7 @@ import {
   fetchMarketRateUpdate,
   parseBinanceP2pBestMerchantPrice,
   parseBinanceP2pTradeMethods,
+  parseNetworkRatesSnapshot,
   parseBinancePrices,
   parseOkxLastPrice,
 } from "../src/utils/marketRates";
@@ -22,12 +23,28 @@ function routedFetch(
     okxUsdtUsd?: unknown;
     binanceP2pMethods?: unknown;
     binanceP2pAds?: unknown;
+    networkRates?: unknown;
   } = {},
 ) {
   const calls: string[] = [];
   const fetchFn = vi.fn((input: string) => {
     const url = String(input);
     calls.push(url);
+    if (url.includes("/network-rates-data/network-rates.json")) {
+      const today = new Date().toISOString().slice(0, 10);
+      return Promise.resolve(
+        jsonResponse(
+          overrides.networkRates ?? {
+            spendCurrency: "JPY",
+            billingCurrency: "USD",
+            rates: {
+              visa: { date: today, jpyPerUsd: 160.76016149708607 },
+              mastercard: { date: today, jpyPerUsd: 160.75878144843662 },
+            },
+          },
+        ),
+      );
+    }
     if (url.includes("data-api.binance.vision")) {
       return Promise.resolve(
         jsonResponse(
@@ -134,6 +151,11 @@ describe("actualización automática de tasas", () => {
     );
     expect(update.conversionRates["okx:USDG"]).toBeCloseTo(1 / 1.001, 10);
     expect(update.sourceRates["binance-p2p"]).toBe(3.482);
+    expect(update.exchangeRates.visa).toBeCloseTo(160.76016149708607, 8);
+    expect(update.exchangeRates.mastercard).toBeCloseTo(
+      160.75878144843662,
+      8,
+    );
   });
 
   it("si Binance spot falla conserva el resto y reporta el venue", async () => {
@@ -221,6 +243,45 @@ describe("actualización automática de tasas", () => {
     );
     expect(withAmount.sourceRates["binance-p2p"]).toBe(3.483);
     expect(withAmount.errors).toEqual([]);
+  });
+
+  it("si el snapshot de red falla conserva los tipos de cambio manuales", async () => {
+    const update = await fetchMarketRateUpdate(
+      routedFetch({ networkRates: { rates: {} } }),
+    );
+
+    expect(update.exchangeRates).toEqual({});
+    expect(update.settlementRates["binance-card"]).toBeCloseTo(
+      1.00064 * 0.99934,
+      10,
+    );
+    expect(update.errors).toEqual(["Tasas de red (snapshot)"]);
+  });
+
+  it("descarta tasas del snapshot vencidas o de otro par", () => {
+    const stale = new Date(Date.now() - 30 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+
+    expect(
+      parseNetworkRatesSnapshot({
+        spendCurrency: "JPY",
+        billingCurrency: "USD",
+        rates: { visa: { date: stale, jpyPerUsd: 160.76 } },
+      }),
+    ).toEqual({});
+    expect(
+      parseNetworkRatesSnapshot({
+        spendCurrency: "EUR",
+        billingCurrency: "USD",
+        rates: {
+          visa: {
+            date: new Date().toISOString().slice(0, 10),
+            jpyPerUsd: 160.76,
+          },
+        },
+      }),
+    ).toEqual({});
   });
 
   it("si Binance P2P falla no toca la fuente y reporta el error", async () => {

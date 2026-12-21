@@ -1,11 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import type {
   ExchangeRateInput,
+  FieldSource,
+  ProvenanceMap,
   PurchaseCurrency,
   SettlementRateInput,
 } from "../domain/types";
+import {
+  markProvenance,
+  readProvenanceMap,
+  writeProvenanceMap,
+} from "../utils/provenance";
 
 const STORAGE_KEY = "payment-cost-comparator.purchase-inputs";
+const PROVENANCE_STORAGE_KEY = "payment-cost-comparator.purchase-provenance";
 
 export const DEFAULT_AMOUNTS: Record<PurchaseCurrency, number | null> = {
   JPY: 50_000,
@@ -24,6 +32,11 @@ export const DEFAULT_SETTLEMENT_RATES: SettlementRateInput = {
   "binance-card-usdt": 1,
   "binance-card-u": 1,
 };
+
+const PURCHASE_PROVENANCE_KEYS = [
+  ...Object.keys(DEFAULT_EXCHANGE_RATES),
+  ...Object.keys(DEFAULT_SETTLEMENT_RATES),
+];
 
 export interface PurchaseInputSettings {
   currency: PurchaseCurrency;
@@ -139,6 +152,16 @@ export function readPurchaseInputs(): PurchaseInputSettings {
   }
 }
 
+export function readPurchaseProvenance(
+  manualKeys: readonly string[] = [],
+): ProvenanceMap {
+  return readProvenanceMap(
+    PROVENANCE_STORAGE_KEY,
+    PURCHASE_PROVENANCE_KEYS,
+    manualKeys,
+  );
+}
+
 export function mergePurchaseOverride(
   base: PurchaseInputSettings,
   override: PurchaseInputUpdate,
@@ -162,17 +185,34 @@ export function usePurchaseInputs(
   amounts: Record<PurchaseCurrency, number | null>;
   exchangeRates: ExchangeRateInput;
   settlementRates: SettlementRateInput;
+  provenance: ProvenanceMap;
   setCurrency: (currency: PurchaseCurrency) => void;
   setAmount: (value: number | null) => void;
-  setExchangeRate: (key: string, value: number | null) => void;
-  setSettlementRates: (update: SettlementRateInput) => void;
-  setSettlementRate: (key: string, value: number | null) => void;
+  setExchangeRate: (key: string, value: number | null, source?: FieldSource) => void;
+  setSettlementRates: (update: SettlementRateInput, source?: FieldSource) => void;
+  setSettlementRate: (key: string, value: number | null, source?: FieldSource) => void;
   applyPurchaseInputs: (update: PurchaseInputUpdate) => void;
 } {
   const [inputs, setInputs] = useState<PurchaseInputSettings>(() => {
     const base = readPurchaseInputs();
     return initialOverride ? mergePurchaseOverride(base, initialOverride) : base;
   });
+  const [provenance, setProvenance] = useState<ProvenanceMap>(() =>
+    readProvenanceMap(
+      PROVENANCE_STORAGE_KEY,
+      PURCHASE_PROVENANCE_KEYS,
+      initialOverride
+        ? [
+            ...Object.keys(initialOverride.exchangeRates),
+            ...Object.keys(initialOverride.settlementRates),
+          ]
+        : [],
+    ),
+  );
+
+  useEffect(() => {
+    writeProvenanceMap(PROVENANCE_STORAGE_KEY, provenance);
+  }, [provenance]);
 
   useEffect(() => {
     try {
@@ -193,26 +233,37 @@ export function usePurchaseInputs(
     }));
   }, []);
 
-  const setExchangeRate = useCallback((key: string, value: number | null) => {
-    setInputs((previous) => ({
-      ...previous,
-      exchangeRates: { ...previous.exchangeRates, [key]: value },
-    }));
-  }, []);
+  const setExchangeRate = useCallback(
+    (key: string, value: number | null, source: FieldSource = "manual") => {
+      setInputs((previous) => ({
+        ...previous,
+        exchangeRates: { ...previous.exchangeRates, [key]: value },
+      }));
+      setProvenance((previous) => markProvenance(previous, [key], source));
+    },
+    [],
+  );
 
-  const setSettlementRates = useCallback((update: SettlementRateInput) => {
-    setInputs((previous) => ({
-      ...previous,
-      settlementRates: { ...previous.settlementRates, ...update },
-    }));
-  }, []);
+  const setSettlementRates = useCallback(
+    (update: SettlementRateInput, source: FieldSource = "manual") => {
+      setInputs((previous) => ({
+        ...previous,
+        settlementRates: { ...previous.settlementRates, ...update },
+      }));
+      setProvenance((previous) =>
+        markProvenance(previous, Object.keys(update), source),
+      );
+    },
+    [],
+  );
 
   const setSettlementRate = useCallback(
-    (key: string, value: number | null) => {
+    (key: string, value: number | null, source: FieldSource = "manual") => {
       setInputs((previous) => ({
         ...previous,
         settlementRates: { ...previous.settlementRates, [key]: value },
       }));
+      setProvenance((previous) => markProvenance(previous, [key], source));
     },
     [],
   );
@@ -227,6 +278,16 @@ export function usePurchaseInputs(
       exchangeRates: { ...previous.exchangeRates, ...update.exchangeRates },
       settlementRates: { ...previous.settlementRates, ...update.settlementRates },
     }));
+    setProvenance((previous) =>
+      markProvenance(
+        previous,
+        [
+          ...Object.keys(update.exchangeRates),
+          ...Object.keys(update.settlementRates),
+        ],
+        "manual",
+      ),
+    );
   }, []);
 
   return {
@@ -235,6 +296,7 @@ export function usePurchaseInputs(
     amounts: inputs.amounts,
     exchangeRates: inputs.exchangeRates,
     settlementRates: inputs.settlementRates,
+    provenance,
     setCurrency,
     setAmount,
     setExchangeRate,

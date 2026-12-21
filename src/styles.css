@@ -594,6 +594,13 @@ code {
   color: var(--text-muted);
 }
 
+.market-refresh-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
 .currency-toggle {
   display: flex;
   gap: 4px;

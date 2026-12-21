@@ -254,6 +254,33 @@ export function InputPanel({
               ) : null}
             </section>
 
+            {onRefreshMarketRates ? (
+              <div className="market-refresh-row">
+                <button
+                  type="button"
+                  className="column-picker-button"
+                  onClick={onRefreshMarketRates}
+                  disabled={marketRefresh?.loading ?? false}
+                >
+                  {marketRefresh?.loading
+                    ? "Actualizando…"
+                    : "Actualizar tasas"}
+                </button>
+                <p className="field-hint">
+                  {marketRefresh?.updatedAt
+                    ? `Actualizado ${new Date(
+                        marketRefresh.updatedAt,
+                      ).toLocaleString("es-PE")}`
+                    : "Sin actualización en esta sesión: valores de referencia"}
+                </p>
+                {marketRefresh?.message ? (
+                  <p className="field-hint" role="alert">
+                    {marketRefresh.message}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
             {isUsd ? null : (
               <section
                 className="input-section"
@@ -285,8 +312,8 @@ export function InputPanel({
                   ))}
                 </div>
                 <p className="field-hint">
-                  El botón Actualizar tasas de la sección de abajo también
-                  trae Visa y Mastercard desde el snapshot diario.
+                  El botón Actualizar tasas de arriba también trae Visa y
+                  Mastercard desde el snapshot diario.
                 </p>
               </section>
             )}
@@ -339,33 +366,6 @@ export function InputPanel({
                       : "Unidades del activo por 1 USD; mayor que 1 encarece el débito"}
                   </p>
                 </div>
-                {onRefreshMarketRates ? (
-                  <div className="field">
-                    <span className="field-label">Precios de mercado</span>
-                    <button
-                      type="button"
-                      className="column-picker-button"
-                      onClick={onRefreshMarketRates}
-                      disabled={marketRefresh?.loading ?? false}
-                    >
-                      {marketRefresh?.loading
-                        ? "Actualizando…"
-                        : "Actualizar tasas"}
-                    </button>
-                    <p className="field-hint">
-                      {marketRefresh?.updatedAt
-                        ? `Actualizado ${new Date(
-                            marketRefresh.updatedAt,
-                          ).toLocaleString("es-PE")}`
-                        : "Sin actualización en esta sesión: valores de referencia"}
-                    </p>
-                    {marketRefresh?.message ? (
-                      <p className="field-hint" role="alert">
-                        {marketRefresh.message}
-                      </p>
-                    ) : null}
-                  </div>
-                ) : null}
                 <div className="field">
                   <span className="field-label">Edición manual</span>
                   <button

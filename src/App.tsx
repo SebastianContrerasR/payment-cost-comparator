@@ -525,8 +525,6 @@ export default function App() {
 
             <FundingInputs
               model={funding}
-              onRefreshMarketRates={() => void handleRefreshMarketRates()}
-              marketRefresh={marketRefresh}
               binanceP2pMethods={binanceP2pMethods}
               onBinanceP2pMethodsChange={setBinanceP2pMethods}
             />

@@ -245,10 +245,14 @@ export default function App() {
     for (const [key, value] of Object.entries(update.sourceRates)) {
       funding.setSourceRate(key, value);
     }
+    for (const [key, value] of Object.entries(update.exchangeRates)) {
+      setExchangeRate(key, value);
+    }
     const hasAnyUpdate =
       Object.keys(update.settlementRates).length > 0 ||
       Object.keys(update.conversionRates).length > 0 ||
-      Object.keys(update.sourceRates).length > 0;
+      Object.keys(update.sourceRates).length > 0 ||
+      Object.keys(update.exchangeRates).length > 0;
     const updatedAt = hasAnyUpdate ? Date.now() : null;
     if (updatedAt !== null) {
       try {
@@ -264,7 +268,13 @@ export default function App() {
           ? `No se pudo actualizar: ${update.errors.join(", ")}. Tus valores actuales se mantienen.`
           : null,
     }));
-  }, [binanceP2pMethods, funding, results, setSettlementRates]);
+  }, [
+    binanceP2pMethods,
+    funding,
+    results,
+    setExchangeRate,
+    setSettlementRates,
+  ]);
 
   useEffect(() => {
     if (typeof window === "undefined") {

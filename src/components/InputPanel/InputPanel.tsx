@@ -284,6 +284,10 @@ export function InputPanel({
                     />
                   ))}
                 </div>
+                <p className="field-hint">
+                  El botón Actualizar tasas de la sección de abajo también
+                  trae Visa y Mastercard desde el snapshot diario.
+                </p>
               </section>
             )}
 

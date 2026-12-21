@@ -109,8 +109,13 @@ Reglas de compra:
   (`bapi/c2c/agent/trade-methods` + `ad-list` PEN/USDT filtrado por
   los métodos de pago elegidos; sin selección = todos. Como en la web
   P2P, solo vendedores `merchant` por defecto y el primer anuncio
-  cuyo mínimo/máximo y disponible cubran el monto estimado)—. Un
-  snapshot rellena
+  cuyo mínimo/máximo y disponible cubran el monto estimado)—. Las
+  tasas Visa/Mastercard JPY→USD vienen de un snapshot diario
+  publicado por el workflow `network-rates` con `curl_cffi`
+  server-side (los endpoints de las calculadoras tienen bot
+  protection y sin CORS) en la rama de datos `network-rates-data`
+  (nunca en `main`); la app lo lee vía RAW de GitHub sin
+  redeploys diarios. Un snapshot rellena
   liquidación, conversiones de fondeo y la fuente Binance P2P de
   forma consistente; si un venue falla, sus valores quedan intactos.
   OKX P2P (sin CORS), LigoPay (quote privada), IO y Takenos (sin API

@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-24T03:31:36.270454+00:00",
+  "updatedAt": "2026-12-25T03:15:10.350957+00:00",
   "spendCurrency": "JPY",
   "billingCurrency": "USD",
   "rates": {
     "visa": {
-      "date": "2026-12-24",
-      "usdPerJpy": 0.0061923277,
-      "jpyPerUsd": 161.49016144607464
+      "date": "2026-12-25",
+      "usdPerJpy": 0.0061839033,
+      "jpyPerUsd": 161.71016128276133
     },
     "mastercard": {
-      "date": "2026-12-24",
-      "usdPerJpy": 0.0061923,
-      "jpyPerUsd": 161.49088383960725
+      "date": "2026-12-25",
+      "usdPerJpy": 0.0061893,
+      "jpyPerUsd": 161.5691596788005
     }
   },
   "errors": []
